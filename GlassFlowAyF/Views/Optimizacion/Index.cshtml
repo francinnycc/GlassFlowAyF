@@ -1,0 +1,101 @@
+@model GlassFlowAyF.ViewModels.PaginadoViewModel<GlassFlowAyF.Models.SolicitudCotizacion>
+
+@{
+    ViewData["Title"] = "Optimización de materiales";
+
+    var analisis = (Dictionary<int, GlassFlowAyF.Models.AnalisisMaterial>)ViewBag.Analisis;
+}
+
+<div class="page-header">
+
+    <div>
+        <span class="eyebrow">ADMINISTRACIÓN</span>
+        <h1>Optimización de materiales</h1>
+        <p>
+            Calcule los materiales de cada proyecto, consulte el porcentaje
+            estimado de desperdicio y reciba recomendaciones.
+        </p>
+    </div>
+
+</div>
+
+<partial name="_BarraFiltros" model="(GlassFlowAyF.ViewModels.FiltroViewModel)ViewBag.Filtro" />
+
+@if (!Model.Registros.Any())
+{
+    <div class="glass-card">
+        <p class="mb-0">No hay proyectos para mostrar.</p>
+    </div>
+}
+else
+{
+    <div class="glass-card">
+
+        <div class="table-responsive">
+
+            <table class="table align-middle mb-0">
+
+                <thead>
+                    <tr>
+                        <th>Solicitud</th>
+                        <th>Cliente</th>
+                        <th>Producto</th>
+                        <th>Medidas</th>
+                        <th>Estado</th>
+                        <th>Desperdicio de vidrio</th>
+                        <th></th>
+                    </tr>
+                </thead>
+
+                <tbody>
+
+                    @foreach (var s in Model.Registros)
+                    {
+                        analisis.TryGetValue(s.Id, out var a);
+
+                        <tr>
+                            <td><span class="request-id">#SOL-@s.Id.ToString("D5")</span></td>
+                            <td>@s.NombreCliente</td>
+                            <td>@(s.Producto?.Nombre ?? s.TipoProducto)</td>
+                            <td>
+                                @if (s.Ancho.HasValue && s.Alto.HasValue)
+                                {
+                                    <span>@s.Ancho.Value.ToString("0.##") x @s.Alto.Value.ToString("0.##") @(string.IsNullOrWhiteSpace(s.UnidadMedida) ? "m" : s.UnidadMedida)
+                                        (cant. @s.Cantidad)</span>
+                                }
+                                else
+                                {
+                                    <span class="text-muted">Incompletas</span>
+                                }
+                            </td>
+                            <td><span class="status-badge">@s.Estado</span></td>
+                            <td>
+                                @if (a != null)
+                                {
+                                    <span class="fw-semibold">@a.PorcentajeDesperdicio.ToString("0.#") %</span>
+                                }
+                                else
+                                {
+                                    <span class="text-muted">Sin calcular</span>
+                                }
+                            </td>
+                            <td class="text-end">
+                                <a asp-action="Detalle"
+                                   asp-route-id="@s.Id"
+                                   class="btn btn-sm btn-outline-primary">
+                                    @(a == null ? "Analizar" : "Ver análisis")
+                                </a>
+                            </td>
+                        </tr>
+                    }
+
+                </tbody>
+
+            </table>
+
+        </div>
+
+    </div>
+}
+
+<partial name="_Paginacion" model="(GlassFlowAyF.ViewModels.PaginacionViewModel)ViewBag.Paginacion" />

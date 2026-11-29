@@ -97,6 +97,7 @@ namespace GlassFlowAyF.Data
 
             ConfigurarModulo15(modelBuilder);
 
+            ConfigurarSprint4A(modelBuilder);
 
             // =================================================
             // PRODUCTO - MATERIAL

@@ -11,7 +11,7 @@ using Microsoft.EntityFrameworkCore;
 namespace GlassFlowAyF.Controllers
 {
     [Authorize(Roles = "Administrador")]
-    public class InstalacionesController : Controller
+    public partial class InstalacionesController : Controller
     {
         private readonly ApplicationDbContext _context;
 

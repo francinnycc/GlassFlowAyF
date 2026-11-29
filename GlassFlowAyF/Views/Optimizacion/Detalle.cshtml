@@ -1,0 +1,251 @@
+@model GlassFlowAyF.ViewModels.OptimizacionDetalleViewModel
+
+@{
+    ViewData["Title"] = "Análisis de materiales";
+
+    var s = Model.Solicitud;
+    var a = Model.Analisis;
+    var unidad = string.IsNullOrWhiteSpace(s.UnidadMedida) ? "m" : s.UnidadMedida;
+
+    string ClasePct(decimal pct) =>
+        pct >= GlassFlowAyF.Services.ParametrosOptimizacion.UmbralDesperdicioAlto ? "bg-danger"
+        : pct >= GlassFlowAyF.Services.ParametrosOptimizacion.UmbralDesperdicioModerado ? "bg-warning"
+        : "bg-success";
+}
+
+<div class="page-header">
+
+    <div>
+        <span class="request-id">#SOL-@s.Id.ToString("D5")</span>
+        <h1 class="mt-2">Análisis de materiales</h1>
+        <p>@s.NombreCliente - @(s.Producto?.Nombre ?? s.TipoProducto)</p>
+    </div>
+
+    <span class="status-badge">@s.Estado</span>
+
+</div>
+
+<div class="row g-4">
+
+    <div class="col-lg-4">
+
+        <div class="glass-card mb-4">
+
+            <h4>Datos del proyecto</h4>
+
+            <dl class="row mt-3 mb-0">
+
+                <dt class="col-sm-5">Ancho</dt>
+                <dd class="col-sm-7">@(s.Ancho.HasValue ? $"{s.Ancho.Value:0.##} {unidad}" : "—")</dd>
+
+                <dt class="col-sm-5">Alto</dt>
+                <dd class="col-sm-7">@(s.Alto.HasValue ? $"{s.Alto.Value:0.##} {unidad}" : "—")</dd>
+
+                <dt class="col-sm-5">Cantidad</dt>
+                <dd class="col-sm-7">@s.Cantidad</dd>
+
+                <dt class="col-sm-5">Material</dt>
+                <dd class="col-sm-7">@(s.Material?.Nombre ?? "Sin material")</dd>
+
+                <dt class="col-sm-5">Grosor</dt>
+                <dd class="col-sm-7">@(s.Material?.Grosor != null ? $"{s.Material.Grosor:0.##} mm" : "—")</dd>
+
+            </dl>
+
+            @if (Model.Faltantes.Any())
+            {
+                <div class="alert alert-warning mt-3 mb-0">
+                    <strong>Información incompleta:</strong>
+                    <ul class="mb-0 mt-1">
+                        @foreach (var f in Model.Faltantes)
+                        {
+                            <li>@f</li>
+                        }
+                    </ul>
+                </div>
+            }
+
+            <form asp-action="Calcular" asp-route-id="@s.Id" method="post" class="mt-3">
+                <button type="submit" class="btn btn-glassflow w-100">
+                    @(a == null ? "Calcular materiales" : "Recalcular materiales")
+                </button>
+            </form>
+
+        </div>
+
+    </div>
+
+    <div class="col-lg-8">
+
+        @if (a == null)
+        {
+            <div class="glass-card">
+                <h4>Resultado del cálculo</h4>
+                <p class="mt-3 mb-0">
+                    Aún no se ha calculado este proyecto, por lo que no es posible mostrar
+                    el porcentaje de desperdicio. Presione «Calcular materiales».
+                </p>
+            </div>
+        }
+        else
+        {
+            if (Model.Desactualizado)
+            {
+                <div class="alert alert-warning">
+                    <i class="bi bi-exclamation-triangle"></i>
+                    Las medidas de la solicitud cambiaron después del último cálculo.
+                    Presione «Recalcular materiales» para actualizar el análisis.
+                </div>
+            }
+
+            <div class="glass-card mb-4">
+
+                <div class="d-flex justify-content-between flex-wrap">
+                    <h4>Vidrio</h4>
+                    <span class="small text-muted">
+                        Calculado el @a.FechaCalculo.ToString("dd/MM/yyyy HH:mm")
+                        @if (!string.IsNullOrWhiteSpace(a.CalculadoPor))
+                        {
+                            <span> por @a.CalculadoPor</span>
+                        }
+                    </span>
+                </div>
+
+                <div class="row g-3 mt-1">
+
+                    <div class="col-6 col-md-3">
+                        <div class="small text-muted">Área neta</div>
+                        <div class="fs-5 fw-semibold">@a.AreaNetaM2.ToString("0.##") m²</div>
+                    </div>
+
+                    <div class="col-6 col-md-3">
+                        <div class="small text-muted">Láminas a pedir</div>
+                        <div class="fs-5 fw-semibold">@a.LaminasNecesarias</div>
+                        <div class="small text-muted">@a.LaminaLargoM.ToString("0.##") x @a.LaminaAnchoM.ToString("0.##") m</div>
+                    </div>
+
+                    <div class="col-6 col-md-3">
+                        <div class="small text-muted">Piezas por lámina</div>
+                        <div class="fs-5 fw-semibold">@a.PiezasPorLamina</div>
+                        <div class="small text-muted">@a.ColumnasPorLamina x @a.FilasPorLamina</div>
+                    </div>
+
+                    <div class="col-6 col-md-3">
+                        <div class="small text-muted">Peso estimado</div>
+                        <div class="fs-5 fw-semibold">@(a.PesoEstimadoKg.HasValue ? $"{a.PesoEstimadoKg.Value:0.#} kg" : "—")</div>
+                    </div>
+
+                </div>
+
+                <hr />
+
+                <div class="d-flex justify-content-between">
+                    <span>Desperdicio estimado de vidrio</span>
+                    <strong>@a.PorcentajeDesperdicio.ToString("0.#") %</strong>
+                </div>
+
+                <div class="progress mt-2" style="height: 10px;">
+                    <div class="progress-bar @ClasePct(a.PorcentajeDesperdicio)"
+                         style="width: @(Math.Min(100m, a.PorcentajeDesperdicio).ToString("0.##", System.Globalization.CultureInfo.InvariantCulture))%"></div>
+                </div>
+
+                <div class="row g-3 mt-2">
+                    <div class="col-6">
+                        <div class="small text-muted">Desperdicio</div>
+                        <div>@a.DesperdicioM2.ToString("0.##") m² de @a.AreaConsumidaM2.ToString("0.##") m² consumidos</div>
+                    </div>
+                    <div class="col-6">
+                        <div class="small text-muted">Retazo reutilizable</div>
+                        <div>@a.RetazoReutilizableM2.ToString("0.##") m²</div>
+                    </div>
+                </div>
+
+                <p class="small text-muted mt-3 mb-0">
+                    El retazo se considera reutilizable y no se cuenta como desperdicio.
+                    La estimación usa lámina estándar y cortes en filas; es una referencia para planificar.
+                </p>
+
+            </div>
+
+            <div class="glass-card mb-4">
+
+                <h4>Perfil de aluminio</h4>
+
+                <div class="row g-3 mt-1">
+
+                    <div class="col-6 col-md-3">
+                        <div class="small text-muted">Perímetro total</div>
+                        <div class="fs-5 fw-semibold">@a.PerimetroTotalM.ToString("0.##") m</div>
+                    </div>
+
+                    <div class="col-6 col-md-3">
+                        <div class="small text-muted">Barras de 6 m</div>
+                        <div class="fs-5 fw-semibold">@a.BarrasPerfil</div>
+                    </div>
+
+                    <div class="col-6 col-md-3">
+                        <div class="small text-muted">Sobrante</div>
+                        <div class="fs-5 fw-semibold">@a.SobrantePerfilM.ToString("0.##") m</div>
+                    </div>
+
+                    <div class="col-6 col-md-3">
+                        <div class="small text-muted">Desperdicio</div>
+                        <div class="fs-5 fw-semibold">@a.PorcentajeDesperdicioPerfil.ToString("0.#") %</div>
+                    </div>
+
+                </div>
+
+            </div>
+
+            @if (!string.IsNullOrWhiteSpace(a.Advertencias))
+            {
+                <div class="alert alert-info">@a.Advertencias</div>
+            }
+
+            <div class="glass-card">
+
+                <div class="d-flex justify-content-between align-items-center flex-wrap gap-2">
+
+                    <h4 class="mb-0">Recomendaciones de optimización</h4>
+
+                    <form asp-action="GenerarRecomendaciones" asp-route-id="@s.Id" method="post">
+                        <button type="submit" class="btn btn-outline-primary btn-sm">
+                            @(Model.Recomendaciones.Any() ? "Volver a generar" : "Generar recomendaciones")
+                        </button>
+                    </form>
+
+                </div>
+
+                @if (!Model.Recomendaciones.Any())
+                {
+                    <p class="mt-3 mb-0">
+                        Aún no se han generado recomendaciones para este proyecto.
+                    </p>
+                }
+                else
+                {
+                    <ul class="mt-3 mb-0">
+                        @foreach (var r in Model.Recomendaciones)
+                        {
+                            <li class="mb-2">@r</li>
+                        }
+                    </ul>
+
+                    @if (a.FechaRecomendaciones.HasValue)
+                    {
+                        <p class="small text-muted mt-3 mb-0">
+                            Generadas el @a.FechaRecomendaciones.Value.ToString("dd/MM/yyyy HH:mm")
+                        </p>
+                    }
+                }
+
+            </div>
+        }
+
+    </div>
+
+</div>
+
+<div class="mt-4">
+    <a asp-action="Index" class="btn btn-outline-secondary">Volver al listado</a>
+</div>

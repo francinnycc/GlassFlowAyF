@@ -1,4 +1,4 @@
-﻿using System.ComponentModel.DataAnnotations;
+using System.ComponentModel.DataAnnotations;
 
 namespace GlassFlowAyF.Models
 {
@@ -60,5 +60,28 @@ namespace GlassFlowAyF.Models
         public string? Observaciones { get; set; }
 
         public DateTime? FechaFinalizacion { get; set; }
+
+        // =====================================================
+        // SPRINT 4 - MÓDULO 19 (campos nuevos)
+        // =====================================================
+
+        /// <summary>Verdadero cuando el administrador aprobó el cierre (HU-019-05).</summary>
+        [Display(Name = "Cierre aprobado")]
+        public bool CierreAprobado { get; set; }
+
+        [Display(Name = "Fecha de aprobación del cierre")]
+        public DateTime? FechaCierreAprobado { get; set; }
+
+        [StringLength(120)]
+        [Display(Name = "Cierre aprobado por")]
+        public string? CierreAprobadoPor { get; set; }
+
+        /// <summary>Estado de cada etapa de la lista de verificación (HU-019-02).</summary>
+        public ICollection<InstalacionEtapa> Etapas { get; set; }
+            = new List<InstalacionEtapa>();
+
+        /// <summary>Fotografías finales cargadas por el instalador (HU-019-03).</summary>
+        public ICollection<InstalacionEvidencia> Evidencias { get; set; }
+            = new List<InstalacionEvidencia>();
     }
 }

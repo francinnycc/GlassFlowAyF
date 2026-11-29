@@ -1,7 +1,11 @@
-﻿@model GlassFlowAyF.Models.TrabajoInstalacion
+@model GlassFlowAyF.ViewModels.ChecklistInstalacionViewModel
 
 @{
     ViewData["Title"] = "Checklist";
+
+    var errores = ViewBag.Errores as List<string>;
+    var bloqueado = Model.CierreAprobado;
+    var estados = GlassFlowAyF.Models.EstadosInstalacion.EstadosEtapa;
 }
 
 <div class="page-header">
@@ -9,13 +13,11 @@
     <div>
 
         <span class="request-id">
-
             #INS-@Model.Id.ToString("D5")
-
         </span>
 
         <h1>
-            Checklist de instalación
+            Lista de verificación
         </h1>
 
         <p>
@@ -24,101 +26,200 @@
 
     </div>
 
+    <span class="status-badge">
+        @Model.Estado
+    </span>
+
 </div>
 
+@if (bloqueado)
+{
+    <div class="alert alert-success">
+        <i class="bi bi-patch-check"></i>
+        El administrador aprobó el cierre de esta instalación. Ya no admite cambios.
+    </div>
+}
+else if (Model.Estado == "Finalizada")
+{
+    <div class="alert alert-info">
+        <i class="bi bi-hourglass-split"></i>
+        Lista finalizada. Está pendiente la aprobación del cierre por parte del administrador.
+    </div>
+}
+
+@if (errores != null && errores.Any())
+{
+    <div class="alert alert-danger">
+        <strong>No se pudo guardar:</strong>
+        <ul class="mb-0 mt-2">
+            @foreach (var e in errores)
+            {
+                <li>@e</li>
+            }
+        </ul>
+    </div>
+}
 
 <form asp-action="Checklist"
       method="post"
-      class="glass-card">
+      class="glass-card mb-4">
 
-    <input asp-for="Id"
-           type="hidden" />
+    <input type="hidden" name="Id" value="@Model.Id" />
 
+    <h4 class="mb-3">Etapas de la instalación</h4>
 
-    <div class="checklist-row">
+    @for (var i = 0; i < Model.Etapas.Count; i++)
+    {
+        var etapa = Model.Etapas[i];
 
-        <input asp-for="MedidasConfirmadas"
-               class="form-check-input" />
+        <div class="checklist-row d-flex align-items-center justify-content-between gap-3">
 
-        <label asp-for="MedidasConfirmadas">
-        </label>
+            <input type="hidden" name="Etapas[@i].Clave" value="@etapa.Clave" />
 
-    </div>
+            <label for="etapa_@i" class="mb-0">
+                @etapa.Titulo
+            </label>
 
+            <select id="etapa_@i"
+                    name="Etapas[@i].Estado"
+                    class="form-select w-auto"
+                    style="min-width: 12rem;"
+                    disabled="@bloqueado">
 
-    <div class="checklist-row">
+                @foreach (var estado in estados)
+                {
+                    <option value="@estado" selected="@(etapa.Estado == estado)">@estado</option>
+                }
 
-        <input asp-for="MaterialListo"
-               class="form-check-input" />
+            </select>
 
-        <label asp-for="MaterialListo">
-        </label>
-
-    </div>
-
-
-    <div class="checklist-row">
-
-        <input asp-for="InstalacionIniciada"
-               class="form-check-input" />
-
-        <label asp-for="InstalacionIniciada">
-        </label>
-
-    </div>
-
-
-    <div class="checklist-row">
-
-        <input asp-for="InstalacionRealizada"
-               class="form-check-input" />
-
-        <label asp-for="InstalacionRealizada">
-        </label>
-
-    </div>
-
-
-    <div class="checklist-row">
-
-        <input asp-for="RevisionAcabados"
-               class="form-check-input" />
-
-        <label asp-for="RevisionAcabados">
-        </label>
-
-    </div>
-
-
-    <div class="checklist-row">
-
-        <input asp-for="LimpiezaFinal"
-               class="form-check-input" />
-
-        <label asp-for="LimpiezaFinal">
-        </label>
-
-    </div>
-
+        </div>
+    }
 
     <div class="mt-4">
 
-        <label asp-for="Observaciones"
-               class="form-label">
+        <label for="Observaciones" class="form-label">
+            Observaciones
         </label>
 
-        <textarea asp-for="Observaciones"
+        <textarea id="Observaciones"
+                  name="Observaciones"
                   class="form-control"
-                  rows="4">
-        </textarea>
+                  rows="4"
+                  maxlength="1000"
+                  disabled="@bloqueado">@Model.Observaciones</textarea>
 
     </div>
 
+    @if (!bloqueado)
+    {
+        <div class="d-flex flex-wrap gap-2 mt-4">
 
-    <button class="btn btn-glassflow mt-4">
+            <button type="submit"
+                    name="accion"
+                    value="guardar"
+                    class="btn btn-glassflow">
+                Guardar progreso
+            </button>
 
-        Guardar progreso
+            <button type="submit"
+                    name="accion"
+                    value="finalizar"
+                    class="btn btn-outline-primary"
+                    onclick="return confirm('¿Desea finalizar la lista de verificación? Todas las etapas deben estar completadas y debe haber al menos una fotografía.');">
+                Finalizar lista
+            </button>
 
-    </button>
+        </div>
+    }
 
 </form>
+
+<div class="glass-card">
+
+    <h4 class="mb-1">Evidencias finales</h4>
+
+    <p class="small text-muted">
+        Cargue fotografías del trabajo terminado (JPG, PNG o WEBP, máximo 8 MB cada una).
+        Debe haber al menos una para poder finalizar.
+    </p>
+
+    @if (!bloqueado)
+    {
+        <form asp-action="SubirEvidencias"
+              asp-route-id="@Model.Id"
+              method="post"
+              enctype="multipart/form-data"
+              class="d-flex flex-wrap gap-2 align-items-center mb-4">
+
+            <input type="file"
+                   name="fotos"
+                   class="form-control w-auto"
+                   accept=".jpg,.jpeg,.png,.webp"
+                   multiple />
+
+            <button type="submit" class="btn btn-glassflow">
+                Subir fotografías
+            </button>
+
+        </form>
+    }
+
+    @if (!Model.Evidencias.Any())
+    {
+        <p class="mb-0">Aún no se han registrado evidencias.</p>
+    }
+    else
+    {
+        <div class="row g-3">
+
+            @foreach (var ev in Model.Evidencias)
+            {
+                <div class="col-6 col-md-4 col-xl-3">
+
+                    <div class="border rounded p-2 h-100">
+
+                        <a href="@ev.RutaArchivo" target="_blank">
+                            <img src="@ev.RutaArchivo"
+                                 alt="@ev.NombreOriginal"
+                                 class="img-fluid rounded"
+                                 style="width:100%;height:140px;object-fit:cover;" />
+                        </a>
+
+                        <div class="small mt-2 text-truncate" title="@ev.NombreOriginal">
+                            @ev.NombreOriginal
+                        </div>
+
+                        <div class="small text-muted">
+                            @ev.FechaCarga.ToString("dd/MM/yyyy HH:mm")
+                        </div>
+
+                        @if (!bloqueado)
+                        {
+                            <form asp-action="EliminarEvidencia"
+                                  asp-route-id="@Model.Id"
+                                  asp-route-evidenciaId="@ev.Id"
+                                  method="post"
+                                  class="mt-2"
+                                  onsubmit="return confirm('¿Eliminar esta fotografía?');">
+
+                                <button type="submit" class="btn btn-sm btn-outline-danger w-100">
+                                    Eliminar
+                                </button>
+
+                            </form>
+                        }
+
+                    </div>
+
+                </div>
+            }
+
+        </div>
+    }
+
+</div>
+
+<div class="mt-4">
+    <a asp-action="MiPanel" class="btn btn-outline-secondary">Volver a mis trabajos</a>
+</div>

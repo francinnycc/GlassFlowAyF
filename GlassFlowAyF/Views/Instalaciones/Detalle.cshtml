@@ -1,0 +1,194 @@
+@model GlassFlowAyF.Models.TrabajoInstalacion
+
+@{
+    ViewData["Title"] = "Detalle de instalación";
+
+    string EstadoEtapa(string clave)
+    {
+        var etapa = Model.Etapas.FirstOrDefault(e => e.Clave == clave);
+        if (etapa != null) return etapa.Estado;
+        return GlassFlowAyF.Models.EstadosInstalacion.Bandera(Model, clave)
+            ? GlassFlowAyF.Models.EstadosInstalacion.Completada
+            : GlassFlowAyF.Models.EstadosInstalacion.Pendiente;
+    }
+
+    string ClaseEstado(string estado) => estado switch
+    {
+        "Completada" => "text-bg-success",
+        "En proceso" => "text-bg-warning",
+        _ => "text-bg-secondary"
+    };
+
+    var pendientes = GlassFlowAyF.Models.EstadosInstalacion.EtapasPendientes(Model);
+    var listaCompleta = pendientes.Count == 0;
+    var hayEvidencias = Model.Evidencias.Any();
+}
+
+<div class="page-header">
+
+    <div>
+
+        <span class="request-id">
+            #INS-@Model.Id.ToString("D5")
+        </span>
+
+        <h1 class="mt-2">
+            @Model.Producto
+        </h1>
+
+        <p>
+            @Model.Cliente - @Model.Direccion
+        </p>
+
+    </div>
+
+    <span class="status-badge">
+        @Model.Estado
+    </span>
+
+</div>
+
+<div class="row g-4">
+
+    <div class="col-lg-5">
+
+        <div class="glass-card mb-4">
+
+            <h4>Información</h4>
+
+            <dl class="row mt-3 mb-0">
+
+                <dt class="col-sm-5">Instalador</dt>
+                <dd class="col-sm-7">@(Model.Instalador?.NombreCompleto ?? "Sin asignar")</dd>
+
+                <dt class="col-sm-5">Fecha programada</dt>
+                <dd class="col-sm-7">@Model.FechaInstalacion.ToString("dd/MM/yyyy HH:mm")</dd>
+
+                @if (Model.FechaFinalizacion.HasValue)
+                {
+                    <dt class="col-sm-5">Lista finalizada</dt>
+                    <dd class="col-sm-7">@Model.FechaFinalizacion.Value.ToString("dd/MM/yyyy HH:mm")</dd>
+                }
+
+                @if (!string.IsNullOrWhiteSpace(Model.Observaciones))
+                {
+                    <dt class="col-sm-5">Observaciones</dt>
+                    <dd class="col-sm-7">@Model.Observaciones</dd>
+                }
+
+            </dl>
+
+        </div>
+
+        <div class="glass-card">
+
+            <h4>Lista de verificación</h4>
+
+            <ul class="list-unstyled mt-3 mb-0">
+                @foreach (var (clave, titulo) in GlassFlowAyF.Models.EstadosInstalacion.Etapas)
+                {
+                    var estado = EstadoEtapa(clave);
+
+                    <li class="d-flex justify-content-between align-items-center py-1">
+                        <span>@titulo</span>
+                        <span class="badge @ClaseEstado(estado)">@estado</span>
+                    </li>
+                }
+            </ul>
+
+        </div>
+
+    </div>
+
+    <div class="col-lg-7">
+
+        <div class="glass-card mb-4">
+
+            <h4>Evidencias finales</h4>
+
+            @if (!hayEvidencias)
+            {
+                <p class="mt-3 mb-0">Aún no se han registrado evidencias para esta instalación.</p>
+            }
+            else
+            {
+                <div class="row g-3 mt-1">
+                    @foreach (var ev in Model.Evidencias.OrderBy(e => e.FechaCarga))
+                    {
+                        <div class="col-6 col-md-4">
+
+                            <a href="@ev.RutaArchivo" target="_blank">
+                                <img src="@ev.RutaArchivo"
+                                     alt="@ev.NombreOriginal"
+                                     class="img-fluid rounded"
+                                     style="width:100%;height:130px;object-fit:cover;" />
+                            </a>
+
+                            <div class="small text-muted mt-1">
+                                @ev.FechaCarga.ToString("dd/MM/yyyy HH:mm")
+                                @if (!string.IsNullOrWhiteSpace(ev.CargadaPor))
+                                {
+                                    <span> · @ev.CargadaPor</span>
+                                }
+                            </div>
+
+                        </div>
+                    }
+                </div>
+            }
+
+        </div>
+
+        <div class="glass-card">
+
+            <h4>Cierre de la instalación</h4>
+
+            @if (Model.CierreAprobado)
+            {
+                <div class="alert alert-success mt-3 mb-0">
+                    <i class="bi bi-patch-check"></i>
+                    Cierre aprobado por <strong>@Model.CierreAprobadoPor</strong>
+                    el @(Model.FechaCierreAprobado?.ToString("dd/MM/yyyy HH:mm")).
+                    El proyecto está en estado «Instalado».
+                </div>
+            }
+            else
+            {
+                <ul class="list-unstyled mt-3">
+                    <li>
+                        <i class="bi @(listaCompleta ? "bi-check-circle-fill text-success" : "bi-x-circle-fill text-danger")"></i>
+                        Lista de verificación completa
+                        @if (!listaCompleta)
+                        {
+                            <span class="small text-muted">(faltan: @string.Join(", ", pendientes))</span>
+                        }
+                    </li>
+                    <li>
+                        <i class="bi @(hayEvidencias ? "bi-check-circle-fill text-success" : "bi-x-circle-fill text-danger")"></i>
+                        Evidencias cargadas (@Model.Evidencias.Count)
+                    </li>
+                </ul>
+
+                <form asp-action="AprobarCierre"
+                      asp-route-id="@Model.Id"
+                      method="post"
+                      onsubmit="if (confirm('¿Confirma que desea aprobar el cierre de esta instalación? El proyecto pasará a estado Instalado.')) { document.getElementById('confirmarCierre').value = 'true'; } else { document.getElementById('confirmarCierre').value = 'false'; }">
+
+                    <input type="hidden" id="confirmarCierre" name="confirmar" value="false" />
+
+                    <button type="submit" class="btn btn-glassflow">
+                        Aprobar cierre
+                    </button>
+
+                </form>
+            }
+
+        </div>
+
+    </div>
+
+</div>
+
+<div class="mt-4">
+    <a asp-action="Index" class="btn btn-outline-secondary">Volver al listado</a>
+</div>

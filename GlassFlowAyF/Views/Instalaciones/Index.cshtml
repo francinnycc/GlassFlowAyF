@@ -1,4 +1,4 @@
-﻿@model IEnumerable<GlassFlowAyF.Models.TrabajoInstalacion>
+@model IEnumerable<GlassFlowAyF.Models.TrabajoInstalacion>
 
 @{
     ViewData["Title"] = "Instalaciones";
@@ -57,7 +57,7 @@
 
                 <p class="small">
                     <strong>Instalador:</strong>
-                    @item.Instalador
+                    @(item.Instalador?.NombreCompleto ?? "Sin asignar")
                 </p>
 
                 <p class="small">
@@ -68,10 +68,10 @@
                 <a class="btn
                     btn-outline-primary
                     w-100"
-                       asp-action="Checklist"
+                       asp-action="Detalle"
                        asp-route-id="@item.Id">
 
-                    Abrir checklist
+                    Ver detalle y evidencias
 
                 </a>
 

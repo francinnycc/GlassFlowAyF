@@ -77,7 +77,8 @@ namespace GlassFlowAyF.Controllers
                 await _context
                     .TrabajosInstalacion
                     .CountAsync(t =>
-                        t.Estado != "Finalizada");
+                        t.Estado != "Finalizada" &&
+                        t.Estado != "Instalado");
 
             ViewBag.ComprasPendientes =
                 await _context.Compras
