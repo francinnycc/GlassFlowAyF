@@ -21,7 +21,15 @@
         <p>@s.NombreCliente - @(s.Producto?.Nombre ?? s.TipoProducto)</p>
     </div>
 
-    <span class="status-badge">@s.Estado</span>
+    <div class="d-flex align-items-center gap-2">
+        @if (a != null)
+        {
+            <a asp-action="Reporte" asp-route-id="@s.Id" class="btn btn-outline-success">
+                <i class="bi bi-file-earmark-bar-graph"></i> Reporte
+            </a>
+        }
+        <span class="status-badge">@s.Estado</span>
+    </div>
 
 </div>
 

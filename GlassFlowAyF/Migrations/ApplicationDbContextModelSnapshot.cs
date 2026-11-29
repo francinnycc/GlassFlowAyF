@@ -22,6 +22,159 @@ namespace GlassFlowAyF.Migrations
 
             MySqlModelBuilderExtensions.AutoIncrementColumns(modelBuilder);
 
+            modelBuilder.Entity("GlassFlowAyF.Models.AlertaRetraso", b =>
+                {
+                    b.Property<int>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("int");
+
+                    MySqlPropertyBuilderExtensions.UseMySqlIdentityColumn(b.Property<int>("Id"));
+
+                    b.Property<string>("Estado")
+                        .IsRequired()
+                        .HasMaxLength(40)
+                        .HasColumnType("varchar(40)");
+
+                    b.Property<string>("EstadoAlerta")
+                        .IsRequired()
+                        .HasMaxLength(20)
+                        .HasColumnType("varchar(20)");
+
+                    b.Property<DateTime>("FechaDeteccion")
+                        .HasColumnType("datetime(6)");
+
+                    b.Property<DateTime>("FechaInicioEstado")
+                        .HasColumnType("datetime(6)");
+
+                    b.Property<DateTime?>("FechaResolucion")
+                        .HasColumnType("datetime(6)");
+
+                    b.Property<int>("HorasMaximas")
+                        .HasColumnType("int");
+
+                    b.Property<int>("HorasTranscurridas")
+                        .HasColumnType("int");
+
+                    b.Property<string>("ResueltaPor")
+                        .HasMaxLength(120)
+                        .HasColumnType("varchar(120)");
+
+                    b.Property<int>("SolicitudCotizacionId")
+                        .HasColumnType("int");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("EstadoAlerta", "FechaDeteccion");
+
+                    b.HasIndex("SolicitudCotizacionId", "Estado", "FechaInicioEstado")
+                        .IsUnique();
+
+                    b.ToTable("AlertasRetraso");
+                });
+
+            modelBuilder.Entity("GlassFlowAyF.Models.AnalisisMaterial", b =>
+                {
+                    b.Property<int>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("int");
+
+                    MySqlPropertyBuilderExtensions.UseMySqlIdentityColumn(b.Property<int>("Id"));
+
+                    b.Property<string>("Advertencias")
+                        .HasMaxLength(500)
+                        .HasColumnType("varchar(500)");
+
+                    b.Property<decimal>("AltoPiezaM")
+                        .HasColumnType("decimal(10,3)");
+
+                    b.Property<decimal>("AnchoPiezaM")
+                        .HasColumnType("decimal(10,3)");
+
+                    b.Property<decimal>("AreaConsumidaM2")
+                        .HasColumnType("decimal(12,3)");
+
+                    b.Property<decimal>("AreaNetaM2")
+                        .HasColumnType("decimal(12,3)");
+
+                    b.Property<int>("BarrasPerfil")
+                        .HasColumnType("int");
+
+                    b.Property<string>("CalculadoPor")
+                        .HasMaxLength(120)
+                        .HasColumnType("varchar(120)");
+
+                    b.Property<int>("Cantidad")
+                        .HasColumnType("int");
+
+                    b.Property<int>("ColumnasPorLamina")
+                        .HasColumnType("int");
+
+                    b.Property<decimal>("DesperdicioM2")
+                        .HasColumnType("decimal(12,3)");
+
+                    b.Property<DateTime>("FechaCalculo")
+                        .HasColumnType("datetime(6)");
+
+                    b.Property<DateTime?>("FechaRecomendaciones")
+                        .HasColumnType("datetime(6)");
+
+                    b.Property<int>("FilasPorLamina")
+                        .HasColumnType("int");
+
+                    b.Property<decimal?>("GrosorMm")
+                        .HasColumnType("decimal(8,2)");
+
+                    b.Property<decimal>("LaminaAnchoM")
+                        .HasColumnType("decimal(8,2)");
+
+                    b.Property<decimal>("LaminaLargoM")
+                        .HasColumnType("decimal(8,2)");
+
+                    b.Property<int>("LaminasNecesarias")
+                        .HasColumnType("int");
+
+                    b.Property<decimal>("PerimetroTotalM")
+                        .HasColumnType("decimal(12,2)");
+
+                    b.Property<decimal?>("PesoEstimadoKg")
+                        .HasColumnType("decimal(12,2)");
+
+                    b.Property<decimal>("PiezaSobreAnchoM")
+                        .HasColumnType("decimal(10,3)");
+
+                    b.Property<decimal>("PiezaSobreLargoM")
+                        .HasColumnType("decimal(10,3)");
+
+                    b.Property<int>("PiezasPorLamina")
+                        .HasColumnType("int");
+
+                    b.Property<decimal>("PorcentajeDesperdicio")
+                        .HasColumnType("decimal(5,2)");
+
+                    b.Property<decimal>("PorcentajeDesperdicioPerfil")
+                        .HasColumnType("decimal(5,2)");
+
+                    b.Property<string>("Recomendaciones")
+                        .HasMaxLength(3000)
+                        .HasColumnType("varchar(3000)");
+
+                    b.Property<decimal>("RetazoReutilizableM2")
+                        .HasColumnType("decimal(12,3)");
+
+                    b.Property<decimal>("SobrantePerfilM")
+                        .HasColumnType("decimal(12,2)");
+
+                    b.Property<int>("SolicitudCotizacionId")
+                        .HasColumnType("int");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("SolicitudCotizacionId")
+                        .IsUnique();
+
+                    b.ToTable("AnalisisMateriales");
+                });
+
             modelBuilder.Entity("GlassFlowAyF.Models.ApplicationUser", b =>
                 {
                     b.Property<string>("Id")
@@ -173,6 +326,44 @@ namespace GlassFlowAyF.Migrations
                         .IsUnique();
 
                     b.ToTable("Compras");
+                });
+
+            modelBuilder.Entity("GlassFlowAyF.Models.ConfigPlazoEstado", b =>
+                {
+                    b.Property<int>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("int");
+
+                    MySqlPropertyBuilderExtensions.UseMySqlIdentityColumn(b.Property<int>("Id"));
+
+                    b.Property<bool>("Activo")
+                        .HasColumnType("tinyint(1)");
+
+                    b.Property<string>("ActualizadoPor")
+                        .HasMaxLength(120)
+                        .HasColumnType("varchar(120)");
+
+                    b.Property<string>("Descripcion")
+                        .HasMaxLength(500)
+                        .HasColumnType("varchar(500)");
+
+                    b.Property<string>("Estado")
+                        .IsRequired()
+                        .HasMaxLength(40)
+                        .HasColumnType("varchar(40)");
+
+                    b.Property<DateTime>("FechaActualizacion")
+                        .HasColumnType("datetime(6)");
+
+                    b.Property<int>("HorasMaximas")
+                        .HasColumnType("int");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("Estado")
+                        .IsUnique();
+
+                    b.ToTable("ConfigPlazosEstado");
                 });
 
             modelBuilder.Entity("GlassFlowAyF.Models.Cotizacion", b =>
@@ -378,6 +569,44 @@ namespace GlassFlowAyF.Migrations
                     b.ToTable("Facturas");
                 });
 
+            modelBuilder.Entity("GlassFlowAyF.Models.HistorialEstadoProyecto", b =>
+                {
+                    b.Property<int>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("int");
+
+                    MySqlPropertyBuilderExtensions.UseMySqlIdentityColumn(b.Property<int>("Id"));
+
+                    b.Property<string>("EstadoAnterior")
+                        .HasMaxLength(40)
+                        .HasColumnType("varchar(40)");
+
+                    b.Property<string>("EstadoNuevo")
+                        .IsRequired()
+                        .HasMaxLength(40)
+                        .HasColumnType("varchar(40)");
+
+                    b.Property<DateTime>("FechaCambio")
+                        .HasColumnType("datetime(6)");
+
+                    b.Property<string>("Origen")
+                        .HasMaxLength(120)
+                        .HasColumnType("varchar(120)");
+
+                    b.Property<int>("SolicitudCotizacionId")
+                        .HasColumnType("int");
+
+                    b.Property<string>("Usuario")
+                        .HasMaxLength(120)
+                        .HasColumnType("varchar(120)");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("SolicitudCotizacionId", "FechaCambio");
+
+                    b.ToTable("HistorialEstadosProyecto");
+                });
+
             modelBuilder.Entity("GlassFlowAyF.Models.HistorialMedida", b =>
                 {
                     b.Property<int>("Id")
@@ -417,6 +646,76 @@ namespace GlassFlowAyF.Migrations
                     b.HasIndex("SolicitudCotizacionId");
 
                     b.ToTable("HistorialMedidas");
+                });
+
+            modelBuilder.Entity("GlassFlowAyF.Models.InstalacionEtapa", b =>
+                {
+                    b.Property<int>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("int");
+
+                    MySqlPropertyBuilderExtensions.UseMySqlIdentityColumn(b.Property<int>("Id"));
+
+                    b.Property<string>("Clave")
+                        .IsRequired()
+                        .HasMaxLength(40)
+                        .HasColumnType("varchar(40)");
+
+                    b.Property<string>("Estado")
+                        .IsRequired()
+                        .HasMaxLength(30)
+                        .HasColumnType("varchar(30)");
+
+                    b.Property<DateTime>("FechaActualizacion")
+                        .HasColumnType("datetime(6)");
+
+                    b.Property<int>("TrabajoInstalacionId")
+                        .HasColumnType("int");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("TrabajoInstalacionId", "Clave")
+                        .IsUnique();
+
+                    b.ToTable("InstalacionEtapas");
+                });
+
+            modelBuilder.Entity("GlassFlowAyF.Models.InstalacionEvidencia", b =>
+                {
+                    b.Property<int>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("int");
+
+                    MySqlPropertyBuilderExtensions.UseMySqlIdentityColumn(b.Property<int>("Id"));
+
+                    b.Property<string>("CargadaPor")
+                        .HasMaxLength(120)
+                        .HasColumnType("varchar(120)");
+
+                    b.Property<DateTime>("FechaCarga")
+                        .HasColumnType("datetime(6)");
+
+                    b.Property<string>("NombreOriginal")
+                        .HasMaxLength(255)
+                        .HasColumnType("varchar(255)");
+
+                    b.Property<string>("RutaArchivo")
+                        .IsRequired()
+                        .HasMaxLength(500)
+                        .HasColumnType("varchar(500)");
+
+                    b.Property<string>("TipoContenido")
+                        .HasMaxLength(100)
+                        .HasColumnType("varchar(100)");
+
+                    b.Property<int>("TrabajoInstalacionId")
+                        .HasColumnType("int");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("TrabajoInstalacionId");
+
+                    b.ToTable("InstalacionEvidencias");
                 });
 
             modelBuilder.Entity("GlassFlowAyF.Models.Material", b =>
@@ -613,6 +912,10 @@ namespace GlassFlowAyF.Migrations
 
                     MySqlPropertyBuilderExtensions.UseMySqlIdentityColumn(b.Property<int>("Id"));
 
+                    b.Property<string>("Modelo3DUrl")
+                        .HasMaxLength(500)
+                        .HasColumnType("varchar(500)");
+
                     b.Property<bool>("Activo")
                         .HasColumnType("tinyint(1)");
 
@@ -768,6 +1071,10 @@ namespace GlassFlowAyF.Migrations
                         .HasColumnType("int");
 
                     MySqlPropertyBuilderExtensions.UseMySqlIdentityColumn(b.Property<int>("Id"));
+
+                    b.Property<string>("Modelo3DUrl")
+                        .HasMaxLength(500)
+                        .HasColumnType("varchar(500)");
 
                     b.Property<string>("Codigo")
                         .HasMaxLength(20)
@@ -1039,6 +1346,56 @@ namespace GlassFlowAyF.Migrations
                     b.ToTable("RevisionesFotografias");
                 });
 
+modelBuilder.Entity("GlassFlowAyF.Models.SesionRA", b =>
+                {
+                    b.Property<Guid>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("char(36)");
+
+                    b.Property<string>("Estado")
+                        .IsRequired()
+                        .HasMaxLength(20)
+                        .HasColumnType("varchar(20)");
+
+                    b.Property<DateTime?>("FinUtc")
+                        .HasColumnType("datetime(6)");
+
+                    b.Property<DateTime>("InicioUtc")
+                        .HasColumnType("datetime(6)");
+
+                    b.Property<int>("PropuestaVisualId")
+                        .HasColumnType("int");
+
+                    b.Property<int>("SolicitudCotizacionId")
+                        .HasColumnType("int");
+
+                    b.Property<DateTime>("UltimaActividadUtc")
+                        .HasColumnType("datetime(6)");
+
+                    b.Property<string>("UsuarioId")
+                        .IsRequired()
+                        .HasMaxLength(450)
+                        .HasColumnType("varchar(450)");
+
+                    b.Property<string>("Variante")
+                        .HasMaxLength(120)
+                        .HasColumnType("varchar(120)");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("InicioUtc");
+
+                    b.HasIndex("PropuestaVisualId");
+
+                    b.HasIndex("SolicitudCotizacionId");
+
+                    b.HasIndex("UsuarioId");
+
+                    b.HasIndex("Estado", "UltimaActividadUtc");
+
+                    b.ToTable("SesionesRA");
+                });
+
             modelBuilder.Entity("GlassFlowAyF.Models.SolicitudCotizacion", b =>
                 {
                     b.Property<int>("Id")
@@ -1244,6 +1601,13 @@ namespace GlassFlowAyF.Migrations
 
                     MySqlPropertyBuilderExtensions.UseMySqlIdentityColumn(b.Property<int>("Id"));
 
+                    b.Property<bool>("CierreAprobado")
+                        .HasColumnType("tinyint(1)");
+
+                    b.Property<string>("CierreAprobadoPor")
+                        .HasMaxLength(120)
+                        .HasColumnType("varchar(120)");
+
                     b.Property<string>("Cliente")
                         .IsRequired()
                         .HasMaxLength(120)
@@ -1261,6 +1625,9 @@ namespace GlassFlowAyF.Migrations
                         .IsRequired()
                         .HasMaxLength(40)
                         .HasColumnType("varchar(40)");
+
+                    b.Property<DateTime?>("FechaCierreAprobado")
+                        .HasColumnType("datetime(6)");
 
                     b.Property<DateTime?>("FechaFinalizacion")
                         .HasColumnType("datetime(6)");
@@ -1593,6 +1960,28 @@ namespace GlassFlowAyF.Migrations
                     b.ToTable("AspNetUserTokens", (string)null);
                 });
 
+            modelBuilder.Entity("GlassFlowAyF.Models.AlertaRetraso", b =>
+                {
+                    b.HasOne("GlassFlowAyF.Models.SolicitudCotizacion", "SolicitudCotizacion")
+                        .WithMany()
+                        .HasForeignKey("SolicitudCotizacionId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
+
+                    b.Navigation("SolicitudCotizacion");
+                });
+
+            modelBuilder.Entity("GlassFlowAyF.Models.AnalisisMaterial", b =>
+                {
+                    b.HasOne("GlassFlowAyF.Models.SolicitudCotizacion", "SolicitudCotizacion")
+                        .WithMany()
+                        .HasForeignKey("SolicitudCotizacionId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
+
+                    b.Navigation("SolicitudCotizacion");
+                });
+
             modelBuilder.Entity("GlassFlowAyF.Models.Compra", b =>
                 {
                     b.HasOne("GlassFlowAyF.Models.ApplicationUser", "Cliente")
@@ -1659,6 +2048,17 @@ namespace GlassFlowAyF.Migrations
                     b.Navigation("Compra");
                 });
 
+            modelBuilder.Entity("GlassFlowAyF.Models.HistorialEstadoProyecto", b =>
+                {
+                    b.HasOne("GlassFlowAyF.Models.SolicitudCotizacion", "SolicitudCotizacion")
+                        .WithMany()
+                        .HasForeignKey("SolicitudCotizacionId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
+
+                    b.Navigation("SolicitudCotizacion");
+                });
+
             modelBuilder.Entity("GlassFlowAyF.Models.HistorialMedida", b =>
                 {
                     b.HasOne("GlassFlowAyF.Models.SolicitudCotizacion", "SolicitudCotizacion")
@@ -1668,6 +2068,28 @@ namespace GlassFlowAyF.Migrations
                         .IsRequired();
 
                     b.Navigation("SolicitudCotizacion");
+                });
+
+            modelBuilder.Entity("GlassFlowAyF.Models.InstalacionEtapa", b =>
+                {
+                    b.HasOne("GlassFlowAyF.Models.TrabajoInstalacion", "TrabajoInstalacion")
+                        .WithMany("Etapas")
+                        .HasForeignKey("TrabajoInstalacionId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
+
+                    b.Navigation("TrabajoInstalacion");
+                });
+
+            modelBuilder.Entity("GlassFlowAyF.Models.InstalacionEvidencia", b =>
+                {
+                    b.HasOne("GlassFlowAyF.Models.TrabajoInstalacion", "TrabajoInstalacion")
+                        .WithMany("Evidencias")
+                        .HasForeignKey("TrabajoInstalacionId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
+
+                    b.Navigation("TrabajoInstalacion");
                 });
 
             modelBuilder.Entity("GlassFlowAyF.Models.OrdenPreliminar", b =>
@@ -2003,6 +2425,13 @@ namespace GlassFlowAyF.Migrations
                     b.Navigation("PropuestasVisuales");
 
                     b.Navigation("ValidacionesTecnicas");
+                });
+
+            modelBuilder.Entity("GlassFlowAyF.Models.TrabajoInstalacion", b =>
+                {
+                    b.Navigation("Etapas");
+
+                    b.Navigation("Evidencias");
                 });
 
             modelBuilder.Entity("GlassFlowAyF.Models.VisitaTecnica", b =>

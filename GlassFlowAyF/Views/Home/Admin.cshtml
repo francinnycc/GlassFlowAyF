@@ -1,151 +1,457 @@
-﻿@{
+﻿@using System.Globalization
+@{
     ViewData["Title"] = "Dashboard administrativo";
+
+    var modelo =
+        (GlassFlowAyF.ViewModels.DashboardAdminViewModel)
+            ViewBag.Dashboard;
+
+    var hoy =
+        DateTime.Now.ToString(
+            "dddd, dd 'de' MMMM 'de' yyyy",
+            new CultureInfo("es-CR"));
+
+    var variacion =
+        modelo.VentasMesAnterior > 0
+            ? (modelo.VentasDelMes -
+               modelo.VentasMesAnterior) /
+              modelo.VentasMesAnterior *
+              100
+            : 0;
+
+    var claseVariacion =
+        variacion > 0
+            ? "up"
+            : variacion < 0
+                ? "down"
+                : "flat";
+
+    var textoVariacion =
+        variacion > 0
+            ? "+" + variacion.ToString("N1") + "% vs. mes anterior"
+            : variacion < 0
+                ? variacion.ToString("N1") + "% vs. mes anterior"
+                : "Sin variación mensual";
+
+    var tasaFacturacion =
+        modelo.TotalVentas > 0
+            ? modelo.IngresosFacturados /
+              modelo.TotalVentas *
+              100
+            : 0;
+
+    var etiquetasMeses =
+        System.Text.Json.JsonSerializer.Serialize(
+            modelo.Meses);
+
+    var serieVentas =
+        System.Text.Json.JsonSerializer.Serialize(
+            modelo.VentasPorMes);
+
+    var serieIngresos =
+        System.Text.Json.JsonSerializer.Serialize(
+            modelo.IngresosPorMes);
+
+    var etiquetasEstados =
+        System.Text.Json.JsonSerializer.Serialize(
+            modelo.SolicitudesPorEstado
+                .Select(x =>
+                    x.Etiqueta)
+                .ToList());
+
+    var serieEstados =
+        System.Text.Json.JsonSerializer.Serialize(
+            modelo.SolicitudesPorEstado
+                .Select(x =>
+                    x.Cantidad)
+                .ToList());
+
+    var etiquetasMetodos =
+        System.Text.Json.JsonSerializer.Serialize(
+            modelo.IngresosPorMetodoPago
+                .Select(x =>
+                    x.MetodoPago)
+                .ToList());
+
+    var serieMetodos =
+        System.Text.Json.JsonSerializer.Serialize(
+            modelo.IngresosPorMetodoPago
+                .Select(x =>
+                    x.Total)
+                .ToList());
 }
 
-<div class="page-header">
+@if (User.IsInRole("Administrador"))
+{
+    <section class="dash-hero dash-enter"
+             style="--delay: .02s">
 
-    <div>
+        <div class="row align-items-center g-4">
 
-        <span class="eyebrow">
-            ADMINISTRACIÓN
-        </span>
+            <div class="col-lg-8">
 
-        <h1>
-            Dashboard
-        </h1>
+                <span class="eyebrow">
+                    CENTRO DE CONTROL
+                </span>
 
-        <p>
-            Resumen general de GlassFlow A&F.
-        </p>
+                <h1>
+                    Buenos días, administrador.
+                </h1>
 
-    </div>
+                <p>
+                    Una vista ejecutiva de ventas, solicitudes y operación.
+                    @hoy
+                </p>
 
-</div>
+                <div class="dash-hero-stats">
 
-<div class="row g-4">
+                    <div class="dash-hero-stat">
+                        <strong>
+                            @modelo.VisitasProgramadas
+                        </strong>
+                        <span>
+                            Visitas programadas
+                        </span>
+                    </div>
 
-    <div class="col-md-6 col-xl-3">
+                    <div class="dash-hero-stat">
+                        <strong>
+                            @modelo.InstalacionesActivas
+                        </strong>
+                        <span>
+                            Instalaciones activas
+                        </span>
+                    </div>
 
-        <div class="stat-card">
+                    <div class="dash-hero-stat">
+                        <strong>
+                            @modelo.FacturasEmitidas
+                        </strong>
+                        <span>
+                            Facturas emitidas
+                        </span>
+                    </div>
 
-            <div class="stat-icon">
-                <i class="bi bi-file-earmark-text"></i>
-            </div>
-
-            <div class="stat-number mt-3">
-                @ViewBag.TotalSolicitudes
-            </div>
-
-            <div class="stat-label">
-                Solicitudes totales
-            </div>
-
-        </div>
-
-    </div>
-
-    <div class="col-md-6 col-xl-3">
-
-        <div class="stat-card">
-
-            <div class="stat-icon">
-                <i class="bi bi-hourglass-split"></i>
-            </div>
-
-            <div class="stat-number mt-3">
-                @ViewBag.SolicitudesPendientes
-            </div>
-
-            <div class="stat-label">
-                Pendientes de revisión
-            </div>
-
-        </div>
-
-    </div>
-
-    <div class="col-md-6 col-xl-3">
-
-        <div class="stat-card">
-
-            <div class="stat-icon">
-                <i class="bi bi-calendar-check"></i>
-            </div>
-
-            <div class="stat-number mt-3">
-                @ViewBag.Visitas
-            </div>
-
-            <div class="stat-label">
-                Visitas programadas
-            </div>
-
-        </div>
-
-    </div>
-
-    <div class="col-md-6 col-xl-3">
-
-        <div class="stat-card">
-
-            <div class="stat-icon">
-                <i class="bi bi-tools"></i>
-            </div>
-
-            <div class="stat-number mt-3">
-                @ViewBag.Instalaciones
-            </div>
-
-            <div class="stat-label">
-                Instalaciones activas
-            </div>
-
-        </div>
-
-    </div>
-
-</div>
-
-<div class="row g-4 mt-2">
-
-    <div class="col-lg-8">
-
-        <div class="glass-card">
-
-            <div class="d-flex
-                justify-content-between
-                align-items-center
-                mb-4">
-
-                <div>
-                    <h4>
-                        Solicitudes recientes
-                    </h4>
-
-                    <p class="text-muted mb-0">
-                        Últimas solicitudes recibidas.
-                    </p>
                 </div>
 
-                <a asp-controller="Cotizaciones"
-                       asp-action="Index"
-                       class="btn btn-outline-primary btn-sm">
+            </div>
 
-                    Ver todas
+            <div class="col-lg-4 text-lg-end">
+
+                <a asp-controller="Reportes"
+                   asp-action="Index"
+                   class="btn btn-teal btn-lg">
+
+                    <i class="bi bi-graph-up-arrow me-2">
+                    </i>
+
+                    Control de Ventas e Ingresos
 
                 </a>
 
             </div>
 
-            @if (ViewBag.SolicitudesRecientes != null)
-            {
+        </div>
+
+    </section>
+
+    <div class="row g-4 mt-1">
+
+        <div class="col-md-6 col-xl-3 dash-enter"
+             style="--delay: .08s">
+
+            <div class="dash-kpi dash-kpi--teal">
+
+                <div class="dash-kpi-icon">
+                    <i class="bi bi-currency-dollar"></i>
+                </div>
+
+                <div class="dash-kpi-value">
+                    ₡@modelo.TotalVentas.ToString("N0")
+                </div>
+
+                <div class="dash-kpi-label">
+                    Ventas acumuladas
+                </div>
+
+                <span class="dash-trend dash-trend--@claseVariacion">
+
+                    <i class="bi bi-arrow-@(variacion >= 0 ? "up-right" : "down-right")"></i>
+
+                    @textoVariacion
+
+                </span>
+
+            </div>
+
+        </div>
+
+        <div class="col-md-6 col-xl-3 dash-enter"
+             style="--delay: .14s">
+
+            <div class="dash-kpi dash-kpi--blue">
+
+                <div class="dash-kpi-icon">
+                    <i class="bi bi-receipt-cutoff"></i>
+                </div>
+
+                <div class="dash-kpi-value">
+                    ₡@modelo.IngresosFacturados.ToString("N0")
+                </div>
+
+                <div class="dash-kpi-label">
+                    Ingresos facturados
+                </div>
+
+                <span class="dash-trend dash-trend--flat">
+                    @tasaFacturacion.ToString("N0")% de las ventas facturadas
+                </span>
+
+            </div>
+
+        </div>
+
+        <div class="col-md-6 col-xl-3 dash-enter"
+             style="--delay: .20s">
+
+            <div class="dash-kpi dash-kpi--amber">
+
+                <div class="dash-kpi-icon">
+                    <i class="bi bi-file-earmark-text"></i>
+                </div>
+
+                <div class="dash-kpi-value">
+                    @modelo.TotalSolicitudes
+                </div>
+
+                <div class="dash-kpi-label">
+                    Solicitudes registradas
+                </div>
+
+                <span class="dash-trend dash-trend--flat">
+                    @modelo.SolicitudesPendientes pendientes de revisión
+                </span>
+
+            </div>
+
+        </div>
+
+        <div class="col-md-6 col-xl-3 dash-enter"
+             style="--delay: .26s">
+
+            <div class="dash-kpi dash-kpi--violet">
+
+                <div class="dash-kpi-icon">
+                    <i class="bi bi-wallet2"></i>
+                </div>
+
+                <div class="dash-kpi-value">
+                    @modelo.PedidosPendientesPago
+                </div>
+
+                <div class="dash-kpi-label">
+                    Pedidos por cobrar
+                </div>
+
+                <span class="dash-trend dash-trend--flat">
+                    Requieren confirmación de pago
+                </span>
+
+            </div>
+
+        </div>
+
+    </div>
+
+    <div class="row g-4 mt-1">
+
+        <div class="col-xl-8 dash-enter"
+             style="--delay: .32s">
+
+            <div class="dash-panel">
+
+                <div class="dash-panel-head">
+
+                    <div>
+                        <h5>
+                            Evolución de ventas e ingresos
+                        </h5>
+                        <p>
+                            Últimos seis meses · datos reales del sistema
+                        </p>
+                    </div>
+
+                    <span class="dash-chip">
+                        ₡@modelo.VentasDelMes.ToString("N0") este mes
+                    </span>
+
+                </div>
+
+                <div class="dash-chart">
+                    <canvas id="dashTendencia"
+                            role="img"
+                            aria-label="Gráfico de ventas e ingresos por mes">
+                    </canvas>
+                </div>
+
+            </div>
+
+        </div>
+
+        <div class="col-xl-4 dash-enter"
+             style="--delay: .38s">
+
+            <div class="dash-panel">
+
+                <div class="dash-panel-head">
+
+                    <div>
+                        <h5>
+                            Solicitudes por estado
+                        </h5>
+                        <p>
+                            Distribución de la cartera activa
+                        </p>
+                    </div>
+
+                </div>
+
+                <div class="dash-chart dash-chart--donut">
+
+                    <canvas id="dashEstados"
+                            role="img"
+                            aria-label="Gráfico de solicitudes por estado">
+                    </canvas>
+
+                    <div class="dash-donut-center">
+                        <strong>
+                            @modelo.TotalSolicitudes
+                        </strong>
+                        <span>
+                            Solicitudes
+                        </span>
+                    </div>
+
+                </div>
+
+                <ul class="dash-legend">
+
+                    @foreach (var estado in modelo.SolicitudesPorEstado.Take(4))
+                    {
+                        <li>
+                            <span>
+                                <i class="dash-dot"
+                                   style="background: var(--teal)"></i>
+                                @estado.Etiqueta
+                            </span>
+                            <b>
+                                @estado.Cantidad
+                            </b>
+                        </li>
+                    }
+
+                    @if (modelo.SolicitudesPorEstado.Count == 0)
+                    {
+                        <li>
+                            <span>
+                                Sin solicitudes registradas
+                            </span>
+                        </li>
+                    }
+
+                </ul>
+
+            </div>
+
+        </div>
+
+    </div>
+
+    <div class="row g-4 mt-1">
+
+        <div class="col-xl-5 dash-enter"
+             style="--delay: .44s">
+
+            <div class="dash-panel">
+
+                <div class="dash-panel-head">
+
+                    <div>
+                        <h5>
+                            Ingresos por método de pago
+                        </h5>
+                        <p>
+                            Facturas emitidas
+                        </p>
+                    </div>
+
+                    <span class="dash-chip">
+                        ₡@modelo.IngresosFacturados.ToString("N0")
+                    </span>
+
+                </div>
+
+                <div class="dash-chart">
+                    <canvas id="dashMetodos"
+                            role="img"
+                            aria-label="Gráfico de ingresos por método de pago">
+                    </canvas>
+                </div>
+
+                <div class="mt-3">
+
+                    <div class="dash-progress-row">
+
+                        <div class="dash-progress-label">
+                            <span>Facturación sobre ventas</span>
+                            <strong>
+                                @tasaFacturacion.ToString("N0")%
+                            </strong>
+                        </div>
+
+                        <div class="dash-progress">
+                            <span style="width: @(Math.Min(100, tasaFacturacion).ToString("N0"))%"></span>
+                        </div>
+
+                    </div>
+
+                </div>
+
+            </div>
+
+        </div>
+
+        <div class="col-xl-7 dash-enter"
+             style="--delay: .50s">
+
+            <div class="dash-panel">
+
+                <div class="dash-panel-head">
+
+                    <div>
+                        <h5>
+                            Actividad reciente
+                        </h5>
+                        <p>
+                            Últimas solicitudes recibidas
+                        </p>
+                    </div>
+
+                    <a asp-controller="Cotizaciones"
+                       asp-action="Index"
+                       class="btn btn-outline-primary btn-sm">
+                        Ver todas
+                    </a>
+
+                </div>
+
                 <div class="table-responsive">
 
-                    <table class="table align-middle">
+                    <table class="table dash-table align-middle">
 
                         <thead>
                             <tr>
-                                <th>ID</th>
+                                <th>Solicitud</th>
                                 <th>Cliente</th>
                                 <th>Producto</th>
                                 <th>Estado</th>
@@ -154,30 +460,33 @@
 
                         <tbody>
 
-                            @foreach (
-                                var item
-                                in ViewBag.SolicitudesRecientes)
+                            @foreach (var item in modelo.SolicitudesRecientes)
                             {
                                 <tr>
-
                                     <td>
                                         #SOL-@item.Id.ToString("D5")
                                     </td>
-
                                     <td>
                                         @item.NombreCliente
                                     </td>
-
                                     <td>
                                         @item.TipoProducto
                                     </td>
-
                                     <td>
                                         <span class="status-badge">
                                             @item.Estado
                                         </span>
                                     </td>
+                                </tr>
+                            }
 
+                            @if (modelo.SolicitudesRecientes.Count == 0)
+                            {
+                                <tr>
+                                    <td colspan="4"
+                                        class="text-muted text-center py-4">
+                                        No hay solicitudes registradas todavía.
+                                    </td>
                                 </tr>
                             }
 
@@ -186,45 +495,34 @@
                     </table>
 
                 </div>
-            }
 
-        </div>
+                <div class="dash-quick">
 
-    </div>
+                    <a asp-controller="Reportes"
+                       asp-action="Index">
+                        <i class="bi bi-graph-up-arrow"></i>
+                        Reportes
+                    </a>
 
-    <div class="col-lg-4">
+                    <a asp-controller="Compras"
+                       asp-action="Administrar">
+                        <i class="bi bi-receipt"></i>
+                        Compras y facturación
+                    </a>
 
-        <div class="glass-card">
+                    <a asp-controller="Cotizaciones"
+                       asp-action="Index">
+                        <i class="bi bi-file-earmark-text"></i>
+                        Solicitudes
+                    </a>
 
-            <h4>
-                Acciones rápidas
-            </h4>
+                    <a asp-controller="Instalaciones"
+                       asp-action="Create">
+                        <i class="bi bi-tools"></i>
+                        Asignar instalación
+                    </a>
 
-            <div class="d-grid gap-2 mt-4">
-
-                <a asp-controller="Cotizaciones"
-                       asp-action="Index"
-                       class="btn btn-outline-primary">
-
-                    Revisar solicitudes
-
-                </a>
-
-                <a asp-controller="VisitasTecnicas"
-                       asp-action="Create"
-                       class="btn btn-outline-primary">
-
-                    Programar visita
-
-                </a>
-
-                <a asp-controller="Instalaciones"
-                       asp-action="Create"
-                       class="btn btn-outline-primary">
-
-                    Asignar instalación
-
-                </a>
+                </div>
 
             </div>
 
@@ -232,4 +530,196 @@
 
     </div>
 
-</div>
+    <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.1/dist/chart.umd.min.js">
+    </script>
+
+    <script>
+        (function () {
+            const COLOR = {
+                teal: '#00aeb3',
+                navy: '#0c3550',
+                amber: '#e0a33a',
+                violet: '#6d5bd0',
+                blue: '#2f6fd0',
+                rose: '#d36b7b'
+            };
+
+            const money = value =>
+                '₡' + Number(value).toLocaleString('es-CR', {
+                    maximumFractionDigits: 0
+                });
+
+            const baseOptions = {
+                responsive: true,
+                maintainAspectRatio: false,
+                animation: {
+                    duration: 900,
+                    easing: 'easeOutQuart'
+                }
+            };
+
+            if (typeof Chart === 'undefined') {
+                return;
+            }
+
+            Chart.defaults.font.family = 'Segoe UI, Arial, sans-serif';
+            Chart.defaults.color = '#708090';
+
+            new Chart(document.getElementById('dashTendencia'), {
+                type: 'line',
+                data: {
+                    labels: @Html.Raw(etiquetasMeses),
+                    datasets: [
+                        {
+                            label: 'Ventas',
+                            data: @Html.Raw(serieVentas),
+                            borderColor: COLOR.teal,
+                            backgroundColor: 'rgba(0,174,179,.14)',
+                            borderWidth: 2.5,
+                            pointRadius: 3,
+                            pointHoverRadius: 6,
+                            tension: .38,
+                            fill: true
+                        },
+                        {
+                            label: 'Ingresos facturados',
+                            data: @Html.Raw(serieIngresos),
+                            borderColor: COLOR.navy,
+                            backgroundColor: 'rgba(12,53,80,.07)',
+                            borderWidth: 2.5,
+                            pointRadius: 3,
+                            pointHoverRadius: 6,
+                            tension: .38,
+                            fill: true
+                        }
+                    ]
+                },
+                options: {
+                    ...baseOptions,
+                    interaction: {
+                        mode: 'index',
+                        intersect: false
+                    },
+                    plugins: {
+                        legend: {
+                            position: 'bottom',
+                            labels: {
+                                boxWidth: 10,
+                                usePointStyle: true,
+                                padding: 18
+                            }
+                        },
+                        tooltip: {
+                            callbacks: {
+                                label: ctx =>
+                                    ' ' + ctx.dataset.label + ': ' +
+                                    money(ctx.parsed.y)
+                            }
+                        }
+                    },
+                    scales: {
+                        y: {
+                            beginAtZero: true,
+                            grid: {
+                                color: 'rgba(4,28,46,.06)'
+                            },
+                            ticks: {
+                                callback: value => money(value)
+                            }
+                        },
+                        x: {
+                            grid: {
+                                display: false
+                            }
+                        }
+                    }
+                }
+            });
+
+            new Chart(document.getElementById('dashEstados'), {
+                type: 'doughnut',
+                data: {
+                    labels: @Html.Raw(etiquetasEstados),
+                    datasets: [
+                        {
+                            data: @Html.Raw(serieEstados),
+                            backgroundColor: [
+                                COLOR.teal,
+                                COLOR.navy,
+                                COLOR.amber,
+                                COLOR.violet,
+                                COLOR.blue,
+                                COLOR.rose
+                            ],
+                            borderWidth: 0,
+                            hoverOffset: 8
+                        }
+                    ]
+                },
+                options: {
+                    ...baseOptions,
+                    cutout: '72%',
+                    plugins: {
+                        legend: {
+                            display: false
+                        },
+                        tooltip: {
+                            callbacks: {
+                                label: ctx =>
+                                    ' ' + ctx.label + ': ' +
+                                    ctx.parsed + ' solicitud(es)'
+                            }
+                        }
+                    }
+                }
+            });
+
+            new Chart(document.getElementById('dashMetodos'), {
+                type: 'bar',
+                data: {
+                    labels: @Html.Raw(etiquetasMetodos),
+                    datasets: [
+                        {
+                            label: 'Facturado',
+                            data: @Html.Raw(serieMetodos),
+                            backgroundColor: COLOR.blue,
+                            borderRadius: 9,
+                            barThickness: 22
+                        }
+                    ]
+                },
+                options: {
+                    ...baseOptions,
+                    indexAxis: 'y',
+                    plugins: {
+                        legend: {
+                            display: false
+                        },
+                        tooltip: {
+                            callbacks: {
+                                label: ctx =>
+                                    ' ' + money(ctx.parsed.x)
+                            }
+                        }
+                    },
+                    scales: {
+                        x: {
+                            beginAtZero: true,
+                            grid: {
+                                color: 'rgba(4,28,46,.06)'
+                            },
+                            ticks: {
+                                callback: value => money(value)
+                            }
+                        },
+                        y: {
+                            grid: {
+                                display: false
+                            }
+                        }
+                    }
+                }
+            });
+        })();
+    </script>
+}

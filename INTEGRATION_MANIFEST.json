@@ -1,0 +1,34 @@
+{
+  "base": "GlassFlowAyF_PruebaSprint4.zip",
+  "integrated": "GlassFlowAyF_M21Esteban.zip",
+  "module": "M21 Realidad Aumentada",
+  "copied_unique_files": [
+    "Controllers/RealidadAumentadaController.cs",
+    "Data/ApplicationDbContext.Modulo21.cs",
+    "Models/SesionRA.cs",
+    "Views/RealidadAumentada/Configurar.cshtml",
+    "Views/RealidadAumentada/Historial.cshtml",
+    "Views/RealidadAumentada/Index.cshtml",
+    "Views/RealidadAumentada/Visualizar.cshtml",
+    "wwwroot/js/realidad-aumentada.js",
+    "wwwroot/lib/model-viewer/LICENSE",
+    "wwwroot/lib/model-viewer/model-viewer.min.js",
+    "wwwroot/models/ventana-demo.glb",
+    "Migrations/20261129003143_Modulo21RealidadAumentada.cs",
+    "Migrations/20261129003143_Modulo21RealidadAumentada.Designer.cs",
+    "Database/m21_actualizar.sql",
+    "Database/m21_entorno_nuevo.sql",
+    "Services/RealidadAumentadaDemo.cs"
+  ],
+  "added_tests": [
+    "GlassFlowAyF.Tests/RealidadAumentadaTests.cs",
+    "GlassFlowAyF.Tests/realidad-aumentada.test.cjs"
+  ],
+  "database_migrations_executed": false,
+  "build_test_executed": false,
+  "notes": [
+    "S4 base preserved",
+    "No demo seeding activated",
+    "Review MySQL migration order before applying"
+  ]
+}

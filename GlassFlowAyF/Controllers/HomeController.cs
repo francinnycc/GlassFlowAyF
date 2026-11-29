@@ -1,6 +1,7 @@
 using System.Diagnostics;
 using GlassFlowAyF.Data;
 using GlassFlowAyF.Models;
+using GlassFlowAyF.Services;
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.EntityFrameworkCore;
@@ -10,11 +11,14 @@ namespace GlassFlowAyF.Controllers
     public class HomeController : Controller
     {
         private readonly ApplicationDbContext _context;
+        private readonly IDashboardAdminService _dashboard;
 
         public HomeController(
-            ApplicationDbContext context)
+            ApplicationDbContext context,
+            IDashboardAdminService dashboard)
         {
             _context = context;
+            _dashboard = dashboard;
         }
 
         public IActionResult Index()
@@ -52,48 +56,9 @@ namespace GlassFlowAyF.Controllers
         [Authorize(Roles = "Administrador")]
         public async Task<IActionResult> Admin()
         {
-            ViewBag.TotalProductos =
-                await _context.Productos
-                    .CountAsync(p => p.Activo);
-
-            ViewBag.TotalSolicitudes =
-                await _context
-                    .SolicitudesCotizacion
-                    .CountAsync();
-
-            ViewBag.SolicitudesPendientes =
-                await _context
-                    .SolicitudesCotizacion
-                    .CountAsync(s =>
-                        s.Estado == "Solicitado" ||
-                        s.Estado == "En revisión");
-
-            ViewBag.Visitas =
-                await _context.VisitasTecnicas
-                    .CountAsync(v =>
-                        v.Estado == "Programada");
-
-            ViewBag.Instalaciones =
-                await _context
-                    .TrabajosInstalacion
-                    .CountAsync(t =>
-                        t.Estado != "Finalizada" &&
-                        t.Estado != "Instalado");
-
-            ViewBag.ComprasPendientes =
-                await _context.Compras
-                    .CountAsync(c =>
-                        c.Estado ==
-                        "Pendiente de pago");
-
-            ViewBag.SolicitudesRecientes =
-                await _context
-                    .SolicitudesCotizacion
-                    .Include(s => s.Producto)
-                    .OrderByDescending(
-                        s => s.FechaSolicitud)
-                    .Take(5)
-                    .ToListAsync();
+            ViewBag.Dashboard =
+                await _dashboard
+                    .ObtenerAsync();
 
             return View();
         }

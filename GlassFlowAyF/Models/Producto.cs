@@ -7,6 +7,10 @@ namespace GlassFlowAyF.Models
     {
         public int Id { get; set; }
 
+        // Módulo 21: ruta local del modelo 3D opcional del producto.
+        [StringLength(500)]
+        public string? Modelo3DUrl { get; set; }
+
         [Required(ErrorMessage = "El nombre del producto es obligatorio.")]
         [StringLength(120)]
         [Display(Name = "Nombre del producto")]

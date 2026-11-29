@@ -1,4 +1,4 @@
-using System.ComponentModel.DataAnnotations;
+﻿using System.ComponentModel.DataAnnotations;
 using System.ComponentModel.DataAnnotations.Schema;
 
 namespace GlassFlowAyF.Models
@@ -11,6 +11,10 @@ namespace GlassFlowAyF.Models
     public class PropuestaVisual
     {
         public int Id { get; set; }
+
+        // Módulo 21: modelo 3D específico de esta propuesta; opcional.
+        [StringLength(500)]
+        public string? Modelo3DUrl { get; set; }
 
         // Identificador único legible (PROP-VIS-001). Se asigna al guardar, cuando ya existe el Id.
         [StringLength(20)]

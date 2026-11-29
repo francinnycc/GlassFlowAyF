@@ -1,0 +1,15 @@
+@model List<GlassFlowAyF.Models.Producto>
+@{ ViewData["Title"] = "Modelos 3D"; }
+<h1>Modelos 3D por producto</h1>
+<p>Ventana de referencia: 1,2 × 1,2 m.</p>
+@foreach (var producto in Model) {
+ <form asp-action="Configurar" method="post" class="card card-body mb-3">
+  <input type="hidden" name="productoId" value="@producto.Id" />
+  <label for="modelo-@producto.Id">@producto.Nombre</label>
+  <select id="modelo-@producto.Id" name="modelo" class="form-select">
+   <option value="">Sin modelo 3D</option>
+   @foreach (string ruta in ViewBag.Modelos) { <option value="@ruta" selected="@(ruta == producto.Modelo3DUrl)">@ruta</option> }
+  </select>
+  <button class="btn btn-primary mt-2" type="submit">Guardar</button>
+ </form>
+}

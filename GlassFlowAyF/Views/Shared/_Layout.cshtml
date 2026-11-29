@@ -232,6 +232,14 @@
 
                     </a>
 
+                    @if (User.IsInRole("Administrador") || User.IsInRole("Cliente") || User.IsInRole("Cotizador") || User.IsInRole("Disenador"))
+                    {
+                        <a asp-controller="RealidadAumentada" asp-action="Index">
+                            <i class="bi bi-badge-3d"></i>
+                            Realidad aumentada
+                        </a>
+                    }
+
 
                     @if (User.IsInRole("Cliente"))
                     {
@@ -265,6 +273,15 @@
                             <i class="bi bi-bag-check"></i>
 
                             Mis compras
+
+                        </a>
+
+                        <a asp-controller="Seguimiento"
+                               asp-action="MisPedidos">
+
+                            <i class="bi bi-signpost-split"></i>
+
+                            Seguimiento de pedidos
 
                         </a>
 
@@ -324,6 +341,33 @@
                             <i class="bi bi-files"></i>
 
                             Solicitudes
+
+                        </a>
+
+                        <a asp-controller="Seguimiento"
+                               asp-action="Index">
+
+                            <i class="bi bi-signpost-split"></i>
+
+                            Seguimiento de proyectos
+
+                        </a>
+
+                        <a asp-controller="Seguimiento"
+                               asp-action="Alertas">
+
+                            <i class="bi bi-exclamation-triangle"></i>
+
+                            Alertas por retraso
+
+                        </a>
+
+                        <a asp-controller="Seguimiento"
+                               asp-action="Plazos">
+
+                            <i class="bi bi-clock"></i>
+
+                            Plazos por estado
 
                         </a>
 

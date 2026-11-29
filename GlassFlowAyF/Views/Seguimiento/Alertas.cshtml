@@ -1,0 +1,88 @@
+@model IReadOnlyList<AlertaRetraso>
+
+@{
+    ViewData["Title"] = "Alertas por retraso";
+    var hayPlazos = (bool)(ViewBag.HayPlazos ?? false);
+    var soloActivas = (bool)(ViewBag.SoloActivas ?? true);
+}
+
+<div class="page-header">
+    <div>
+        <span class="eyebrow">MÓDULO 20</span>
+        <h1>Alertas por retraso</h1>
+        <p class="text-muted mb-0">Proyectos que superan el tiempo máximo permitido en su estado.</p>
+    </div>
+    <a asp-action="Plazos" class="btn btn-outline-secondary">
+        <i class="bi bi-clock"></i> Configurar plazos
+    </a>
+</div>
+
+<div class="glass-card mb-4">
+    <form asp-action="EscanearAlertas" method="post" class="d-flex align-items-center gap-3 flex-wrap">
+        <button type="submit" class="btn btn-glassflow">
+            <i class="bi bi-exclamation-triangle"></i> Verificar retrasos
+        </button>
+        <a asp-action="Alertas" asp-route-soloActivas="@(!soloActivas)" class="btn btn-outline-secondary">
+            @(soloActivas ? "Ver todas" : "Ver solo activas")
+        </a>
+        <span class="text-muted">La verificación usa los tiempos configurados en la base de datos.</span>
+    </form>
+</div>
+
+@if (!hayPlazos)
+{
+    <div class="alert alert-warning glass-card" role="alert">
+        No existen tiempos máximos configurados por estado.
+        <a asp-action="Plazos" class="alert-link">Configure los plazos</a> para generar alertas.
+    </div>
+}
+else if (!Model.Any())
+{
+    <div class="alert alert-info glass-card" role="status">
+        @(soloActivas
+            ? "No hay alertas activas: los proyectos se encuentran dentro del plazo permitido."
+            : "No existen alertas registradas.")
+    </div>
+}
+else
+{
+    <div class="glass-card">
+        <div class="table-responsive">
+            <table class="table align-middle mb-0">
+                <thead>
+                    <tr>
+                        <th>Proyecto</th>
+                        <th>Estado</th>
+                        <th>Inicio del estado</th>
+                        <th>Horas</th>
+                        <th>Detectada</th>
+                        <th>Situación</th>
+                        <th class="text-end">Acción</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    @foreach (var alerta in Model)
+                    {
+                        <tr>
+                            <td><span class="request-id">#@alerta.SolicitudCotizacionId</span></td>
+                            <td>@alerta.Estado</td>
+                            <td>@alerta.FechaInicioEstado.ToString("dd/MM/yyyy HH:mm")</td>
+                            <td>@alerta.HorasTranscurridas / @alerta.HorasMaximas</td>
+                            <td>@alerta.FechaDeteccion.ToString("dd/MM/yyyy HH:mm")</td>
+                            <td>
+                                <span class="badge @(alerta.EstadoAlerta == "Activa" ? "bg-danger" : "bg-secondary")">
+                                    @alerta.EstadoAlerta
+                                </span>
+                            </td>
+                            <td class="text-end">
+                                <a asp-action="Detalle" asp-route-id="@alerta.SolicitudCotizacionId" class="btn btn-sm btn-outline-primary">
+                                    <i class="bi bi-eye"></i> Ver proyecto
+                                </a>
+                            </td>
+                        </tr>
+                    }
+                </tbody>
+            </table>
+        </div>
+    </div>
+}

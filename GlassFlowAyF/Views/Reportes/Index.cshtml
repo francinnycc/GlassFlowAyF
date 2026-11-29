@@ -1,0 +1,686 @@
+@model GlassFlowAyF.ViewModels.ReportesVentasViewModel
+@{
+    ViewData["Title"] = "Informe financiero y de cobranza";
+
+    var cobertura =
+        Model.TotalVentas > 0
+            ? Model.IngresosFacturados /
+              Model.TotalVentas *
+              100
+            : 0;
+
+    var etiquetasRangos =
+        System.Text.Json.JsonSerializer.Serialize(
+            Model.PedidosPorRango
+                .Select(x =>
+                    x.Rango)
+                .ToList());
+
+    var serieRangos =
+        System.Text.Json.JsonSerializer.Serialize(
+            Model.PedidosPorRango
+                .Select(x =>
+                    x.Cantidad)
+                .ToList());
+
+    var etiquetasMetodos =
+        System.Text.Json.JsonSerializer.Serialize(
+            Model.PorMetodoPago
+                .Select(x =>
+                    x.MetodoPago)
+                .ToList());
+
+    var serieParticipacion =
+        System.Text.Json.JsonSerializer.Serialize(
+            Model.PorMetodoPago
+                .Select(x =>
+                    x.Participacion)
+                .ToList());
+}
+
+@if (User.IsInRole("Administrador"))
+{
+    <section class="dash-hero dash-enter"
+             style="--delay: .02s">
+
+        <div class="row align-items-center g-4">
+
+            <div class="col-lg-8">
+
+                <span class="eyebrow">
+                    REPORTE FINANCIERO
+                </span>
+
+                <h1>
+                    Informe financiero y de cobranza
+                </h1>
+
+                <p>
+                    Lectura de facturación, composición de pedidos y comprobantes emitidos.
+                    Datos al @DateTime.Now.ToString("dd/MM/yyyy").
+                </p>
+
+                <div class="dash-hero-stats">
+
+                    <div class="dash-hero-stat">
+                        <strong>
+                            ₡@Model.TicketPromedio.ToString("N0")
+                        </strong>
+                        <span>
+                            Ticket promedio
+                        </span>
+                    </div>
+
+                    <div class="dash-hero-stat">
+                        <strong>
+                            @Model.PedidosFacturados
+                        </strong>
+                        <span>
+                            Pedidos facturados
+                        </span>
+                    </div>
+
+                    <div class="dash-hero-stat">
+                        <strong>
+                            @Model.PedidosSinFactura
+                        </strong>
+                        <span>
+                            Sin factura
+                        </span>
+                    </div>
+
+                </div>
+
+            </div>
+
+            <div class="col-lg-4">
+
+                <div class="d-flex flex-wrap gap-2 justify-content-lg-end">
+
+                    <a asp-controller="Reportes"
+                       asp-action="ExportarExcel"
+                       class="btn btn-teal btn-lg">
+
+                        <i class="bi bi-file-earmark-excel me-2">
+                        </i>
+
+                        Excel
+
+                    </a>
+
+                    <a asp-controller="Reportes"
+                       asp-action="ExportarPdf"
+                       class="btn btn-outline-light btn-lg">
+
+                        <i class="bi bi-file-earmark-pdf me-2">
+                        </i>
+
+                        PDF
+
+                    </a>
+
+                    <a asp-controller="Home"
+                       asp-action="Dashboard"
+                       class="btn btn-outline-light btn-lg">
+
+                        Volver
+
+                    </a>
+
+                </div>
+
+            </div>
+
+        </div>
+
+    </section>
+
+    <div class="row g-4 mt-1">
+
+        <div class="col-md-6 col-xl-3 dash-enter"
+             style="--delay: .08s">
+
+            <div class="dash-kpi dash-kpi--teal">
+
+                <div class="dash-kpi-icon">
+                    <i class="bi bi-cash-coin"></i>
+                </div>
+
+                <div class="dash-kpi-value">
+                    ₡@Model.TicketPromedio.ToString("N0")
+                </div>
+
+                <div class="dash-kpi-label">
+                    Valor promedio por pedido
+                </div>
+
+                <span class="dash-trend dash-trend--flat">
+                    @Model.TotalPedidos pedido(s) analizados
+                </span>
+
+            </div>
+
+        </div>
+
+        <div class="col-md-6 col-xl-3 dash-enter"
+             style="--delay: .14s">
+
+            <div class="dash-kpi dash-kpi--blue">
+
+                <div class="dash-kpi-icon">
+                    <i class="bi bi-percent"></i>
+                </div>
+
+                <div class="dash-kpi-value">
+                    ₡@Model.ImpuestosRecaudados.ToString("N0")
+                </div>
+
+                <div class="dash-kpi-label">
+                    Impuestos recaudados
+                </div>
+
+                <span class="dash-trend dash-trend--flat">
+                    En facturas emitidas
+                </span>
+
+            </div>
+
+        </div>
+
+        <div class="col-md-6 col-xl-3 dash-enter"
+             style="--delay: .20s">
+
+            <div class="dash-kpi dash-kpi--amber">
+
+                <div class="dash-kpi-icon">
+                    <i class="bi bi-pie-chart"></i>
+                </div>
+
+                <div class="dash-kpi-value">
+                    @cobertura.ToString("N0")%
+                </div>
+
+                <div class="dash-kpi-label">
+                    Cobertura de facturación
+                </div>
+
+                <span class="dash-trend dash-trend--flat">
+                    Facturado sobre ventas registradas
+                </span>
+
+            </div>
+
+        </div>
+
+        <div class="col-md-6 col-xl-3 dash-enter"
+             style="--delay: .26s">
+
+            <div class="dash-kpi dash-kpi--violet">
+
+                <div class="dash-kpi-icon">
+                    <i class="bi bi-x-octagon"></i>
+                </div>
+
+                <div class="dash-kpi-value">
+                    @Model.FacturasAnuladas
+                </div>
+
+                <div class="dash-kpi-label">
+                    Facturas anuladas
+                </div>
+
+                <span class="dash-trend dash-trend--flat">
+                    Requieren revisión contable
+                </span>
+
+            </div>
+
+        </div>
+
+    </div>
+
+    <div class="row g-4 mt-1">
+
+        <div class="col-xl-7 dash-enter"
+             style="--delay: .32s">
+
+            <div class="dash-panel">
+
+                <div class="dash-panel-head">
+
+                    <div>
+                        <h5>
+                            Distribución de pedidos por monto
+                        </h5>
+                        <p>
+                            Tamaño de ticket · no comparado con el dashboard
+                        </p>
+                    </div>
+
+                    <span class="dash-chip">
+                        ₡@Model.TotalVentas.ToString("N0") en total
+                    </span>
+
+                </div>
+
+                <div class="dash-chart">
+                    <canvas id="reporteRangos"
+                            role="img"
+                            aria-label="Gráfico de pedidos por rango de monto">
+                    </canvas>
+                </div>
+
+                <div class="table-responsive mt-3">
+
+                    <table class="table dash-table align-middle">
+
+                        <thead>
+                            <tr>
+                                <th>Rango</th>
+                                <th class="text-end">Pedidos</th>
+                                <th class="text-end">Total</th>
+                            </tr>
+                        </thead>
+
+                        <tbody>
+
+                            @foreach (var item in Model.PedidosPorRango)
+                            {
+                                <tr>
+                                    <td>
+                                        @item.Rango
+                                    </td>
+                                    <td class="text-end">
+                                        @item.Cantidad
+                                    </td>
+                                    <td class="text-end">
+                                        ₡@item.Total.ToString("N2")
+                                    </td>
+                                </tr>
+                            }
+
+                        </tbody>
+
+                    </table>
+
+                </div>
+
+            </div>
+
+        </div>
+
+        <div class="col-xl-5 dash-enter"
+             style="--delay: .38s">
+
+            <div class="dash-panel">
+
+                <div class="dash-panel-head">
+
+                    <div>
+                        <h5>
+                            Participación por método de pago
+                        </h5>
+                        <p>
+                            Sobre el total facturado
+                        </p>
+                    </div>
+
+                </div>
+
+                <div class="dash-chart dash-chart--donut">
+
+                    <canvas id="reporteParticipacion"
+                            role="img"
+                            aria-label="Gráfico de participación por método de pago">
+                    </canvas>
+
+                    <div class="dash-donut-center">
+                        <strong>
+                            @Model.PorMetodoPago.Count
+                        </strong>
+                        <span>
+                            Métodos
+                        </span>
+                    </div>
+
+                </div>
+
+                <ul class="dash-legend">
+
+                    @foreach (var metodo in Model.PorMetodoPago)
+                    {
+                        <li>
+                            <span>
+                                <i class="dash-dot"
+                                   style="background: var(--teal)"></i>
+                                @metodo.MetodoPago
+                            </span>
+                            <b>
+                                @metodo.Participacion.ToString("N1")%
+                            </b>
+                        </li>
+                    }
+
+                    @if (Model.PorMetodoPago.Count == 0)
+                    {
+                        <li>
+                            <span>
+                                Sin facturas emitidas
+                            </span>
+                        </li>
+                    }
+
+                </ul>
+
+            </div>
+
+        </div>
+
+    </div>
+
+    <div class="row g-4 mt-1">
+
+        <div class="col-xl-5 dash-enter"
+             style="--delay: .44s">
+
+            <div class="dash-panel">
+
+                <div class="dash-panel-head">
+
+                    <div>
+                        <h5>
+                            Estado de la facturación
+                        </h5>
+                        <p>
+                            Comprobantes registrados en el sistema
+                        </p>
+                    </div>
+
+                    <span class="dash-chip">
+                        @Model.FacturasEmitidas emitidas
+                    </span>
+
+                </div>
+
+                @foreach (var estado in Model.FacturasPorEstado)
+                {
+                    var porcentajeEstado =
+                        Model.FacturasEmitidas +
+                        Model.FacturasAnuladas >
+                        0
+                            ? estado.Cantidad *
+                              100m /
+                              (Model.FacturasEmitidas +
+                               Model.FacturasAnuladas)
+                            : 0;
+
+                    <div class="dash-progress-row">
+
+                        <div class="dash-progress-label">
+                            <span>
+                                <i class="dash-dot"
+                                   style="background: var(--teal)"></i>
+                                @estado.Estado
+                            </span>
+                            <strong>
+                                @estado.Cantidad · @porcentajeEstado.ToString("N0")%
+                            </strong>
+                        </div>
+
+                        <div class="dash-progress">
+                            <span style="width: @(Math.Min(100, porcentajeEstado).ToString("N0"))%"></span>
+                        </div>
+
+                    </div>
+                }
+
+                @if (Model.FacturasPorEstado.Count == 0)
+                {
+                    <p class="text-muted mb-0">
+                        No hay comprobantes registrados todavía.
+                    </p>
+                }
+
+                <div class="dash-quick">
+
+                    <a asp-controller="Reportes"
+                       asp-action="ExportarExcel">
+                        <i class="bi bi-file-earmark-excel"></i>
+                        Descargar Excel
+                    </a>
+
+                    <a asp-controller="Reportes"
+                       asp-action="ExportarPdf">
+                        <i class="bi bi-file-earmark-pdf"></i>
+                        Descargar PDF
+                    </a>
+
+                    <a asp-controller="Compras"
+                       asp-action="Administrar">
+                        <i class="bi bi-receipt"></i>
+                        Ver compras
+                    </a>
+
+                </div>
+
+            </div>
+
+        </div>
+
+        <div class="col-xl-7 dash-enter"
+             style="--delay: .50s">
+
+            <div class="dash-panel">
+
+                <div class="dash-panel-head">
+
+                    <div>
+                        <h5>
+                            Últimos comprobantes
+                        </h5>
+                        <p>
+                            Detalle de facturas más recientes
+                        </p>
+                    </div>
+
+                    <a asp-controller="Compras"
+                       asp-action="Administrar"
+                       class="btn btn-outline-primary btn-sm">
+                        Ver más
+                    </a>
+
+                </div>
+
+                <div class="table-responsive">
+
+                    <table class="table dash-table align-middle">
+
+                        <thead>
+                            <tr>
+                                <th>Factura</th>
+                                <th>Orden</th>
+                                <th>Estado</th>
+                                <th class="text-end">Total</th>
+                                <th class="text-end">Fecha</th>
+                            </tr>
+                        </thead>
+
+                        <tbody>
+
+                            @foreach (var factura in Model.UltimasFacturas)
+                            {
+                                <tr>
+                                    <td>
+                                        <strong>
+                                            @factura.NumeroFactura
+                                        </strong>
+                                    </td>
+                                    <td>
+                                        @factura.NumeroOrden
+                                    </td>
+                                    <td>
+                                        <span class="status-badge">
+                                            @factura.Estado
+                                        </span>
+                                    </td>
+                                    <td class="text-end">
+                                        ₡@factura.Total.ToString("N2")
+                                    </td>
+                                    <td class="text-end">
+                                        @factura.FechaEmision.ToString("dd/MM/yyyy")
+                                    </td>
+                                </tr>
+                            }
+
+                            @if (Model.UltimasFacturas.Count == 0)
+                            {
+                                <tr>
+                                    <td colspan="5"
+                                        class="text-muted text-center py-4">
+                                        No hay comprobantes registrados todavía.
+                                    </td>
+                                </tr>
+                            }
+
+                        </tbody>
+
+                    </table>
+
+                </div>
+
+            </div>
+
+        </div>
+
+    </div>
+
+    <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.1/dist/chart.umd.min.js">
+    </script>
+
+    <script>
+        (function () {
+            const COLOR = {
+                teal: '#00aeb3',
+                navy: '#0c3550',
+                amber: '#e0a33a',
+                violet: '#6d5bd0',
+                blue: '#2f6fd0',
+                rose: '#d36b7b'
+            };
+
+            const money = value =>
+                '₡' + Number(value).toLocaleString('es-CR', {
+                    maximumFractionDigits: 0
+                });
+
+            const baseOptions = {
+                responsive: true,
+                maintainAspectRatio: false,
+                animation: {
+                    duration: 900,
+                    easing: 'easeOutQuart'
+                }
+            };
+
+            if (typeof Chart === 'undefined') {
+                return;
+            }
+
+            Chart.defaults.font.family = 'Segoe UI, Arial, sans-serif';
+            Chart.defaults.color = '#708090';
+
+            new Chart(document.getElementById('reporteRangos'), {
+                type: 'bar',
+                data: {
+                    labels: @Html.Raw(etiquetasRangos),
+                    datasets: [
+                        {
+                            label: 'Pedidos',
+                            data: @Html.Raw(serieRangos),
+                            backgroundColor: [
+                                COLOR.teal,
+                                COLOR.blue,
+                                COLOR.violet
+                            ],
+                            borderRadius: 9,
+                            barThickness: 26
+                        }
+                    ]
+                },
+                options: {
+                    ...baseOptions,
+                    indexAxis: 'y',
+                    plugins: {
+                        legend: {
+                            display: false
+                        },
+                        tooltip: {
+                            callbacks: {
+                                label: ctx =>
+                                    ' ' + ctx.parsed.x + ' pedido(s)'
+                            }
+                        }
+                    },
+                    scales: {
+                        x: {
+                            beginAtZero: true,
+                            grid: {
+                                color: 'rgba(4,28,46,.06)'
+                            },
+                            ticks: {
+                                precision: 0
+                            }
+                        },
+                        y: {
+                            grid: {
+                                display: false
+                            }
+                        }
+                    }
+                }
+            });
+
+            new Chart(document.getElementById('reporteParticipacion'), {
+                type: 'doughnut',
+                data: {
+                    labels: @Html.Raw(etiquetasMetodos),
+                    datasets: [
+                        {
+                            data: @Html.Raw(serieParticipacion),
+                            backgroundColor: [
+                                COLOR.teal,
+                                COLOR.navy,
+                                COLOR.amber,
+                                COLOR.violet,
+                                COLOR.blue,
+                                COLOR.rose
+                            ],
+                            borderWidth: 0,
+                            hoverOffset: 8
+                        }
+                    ]
+                },
+                options: {
+                    ...baseOptions,
+                    cutout: '72%',
+                    plugins: {
+                        legend: {
+                            display: false
+                        },
+                        tooltip: {
+                            callbacks: {
+                                label: ctx =>
+                                    ' ' + ctx.label + ': ' +
+                                    Number(ctx.parsed).toLocaleString(
+                                        'es-CR',
+                                        {
+                                            maximumFractionDigits: 1
+                                        }) + '%'
+                            }
+                        }
+                    }
+                }
+            });
+        })();
+    </script>
+}

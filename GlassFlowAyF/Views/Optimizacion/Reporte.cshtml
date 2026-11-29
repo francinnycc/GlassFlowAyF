@@ -1,0 +1,111 @@
+@model ReporteOptimizacionViewModel
+
+@{
+    ViewData["Title"] = "Reporte de optimización";
+    var solicitud = Model.Solicitud;
+    var analisis = Model.Analisis;
+}
+
+<div class="page-header">
+    <div>
+        <span class="eyebrow">MÓDULO 22 · OPTIMIZACIÓN</span>
+        <h1>Reporte de optimización</h1>
+        <p class="text-muted mb-0">Proyecto <span class="request-id">#@solicitud.Id</span> · @solicitud.NombreCliente</p>
+    </div>
+    <div class="d-flex gap-2">
+        <a asp-action="ExportarReporte" asp-route-id="@solicitud.Id" class="btn btn-glassflow">
+            <i class="bi bi-file-earmark-excel"></i> Exportar a Excel
+        </a>
+        <a asp-action="Resumen" class="btn btn-outline-primary">
+            <i class="bi bi-arrow-left"></i> Volver al resumen
+        </a>
+    </div>
+</div>
+
+<div class="row g-4">
+    <div class="col-lg-7">
+        <div class="glass-card mb-4">
+            <h4>Materiales y cantidades estimadas</h4>
+            <div class="table-responsive mt-3">
+                <table class="table align-middle mb-0">
+                    <thead>
+                        <tr>
+                            <th>Material</th>
+                            <th>Cantidad</th>
+                            <th>Valor</th>
+                            <th>Unidad</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        @foreach (var material in Model.Materiales)
+                        {
+                            <tr>
+                                <td><strong>@material.Material</strong></td>
+                                <td>@material.Cantidad</td>
+                                <td>@material.Valor.ToString("#,##0.##")</td>
+                                <td>@material.Unidad</td>
+                            </tr>
+                        }
+                    </tbody>
+                </table>
+            </div>
+        </div>
+
+        <div class="glass-card">
+            <h4>Recomendaciones de optimización</h4>
+            <ol class="mt-3 mb-0">
+                @foreach (var recomendacion in Model.Recomendaciones)
+                {
+                    <li class="mb-2">@recomendacion</li>
+                }
+            </ol>
+        </div>
+    </div>
+
+    <div class="col-lg-5">
+        <div class="glass-card mb-4">
+            <h4>Datos del proyecto</h4>
+            <p class="mb-1"><strong>Cliente:</strong> @solicitud.NombreCliente</p>
+            <p class="mb-1"><strong>Producto:</strong> @(solicitud.Producto?.Nombre ?? solicitud.TipoProducto)</p>
+            <p class="mb-1"><strong>Estado:</strong> <span class="status-badge">@solicitud.Estado</span></p>
+            <p class="mb-1"><strong>Piezas:</strong> @analisis.Cantidad</p>
+            <p class="mb-0"><strong>Medidas:</strong> @analisis.AnchoPiezaM.ToString("0.###") x @analisis.AltoPiezaM.ToString("0.###") m</p>
+        </div>
+
+        <div class="glass-card mb-4">
+            <h4>Métricas de desperdicio</h4>
+            <div class="d-grid gap-2 mt-3">
+                <div class="d-flex justify-content-between">
+                    <span>Área neta</span>
+                    <strong>@analisis.AreaNetaM2.ToString("0.###") m²</strong>
+                </div>
+                <div class="d-flex justify-content-between">
+                    <span>Área consumida</span>
+                    <strong>@analisis.AreaConsumidaM2.ToString("0.###") m²</strong>
+                </div>
+                <div class="d-flex justify-content-between">
+                    <span>Desperdicio de vidrio</span>
+                    <strong>@analisis.DesperdicioM2.ToString("0.###") m² (@analisis.PorcentajeDesperdicio.ToString("0.##") %)</strong>
+                </div>
+                <div class="d-flex justify-content-between">
+                    <span>Retazo reutilizable</span>
+                    <strong>@analisis.RetazoReutilizableM2.ToString("0.###") m²</strong>
+                </div>
+                <div class="d-flex justify-content-between">
+                    <span>Sobrante de perfil</span>
+                    <strong>@analisis.SobrantePerfilM.ToString("0.##") m (@analisis.PorcentajeDesperdicioPerfil.ToString("0.##") %)</strong>
+                </div>
+            </div>
+        </div>
+
+        @if (!string.IsNullOrWhiteSpace(analisis.Advertencias))
+        {
+            <div class="glass-card">
+                <h4>Advertencias</h4>
+                <div class="alert alert-warning mb-0" role="alert">
+                    @analisis.Advertencias
+                </div>
+            </div>
+        }
+    </div>
+</div>

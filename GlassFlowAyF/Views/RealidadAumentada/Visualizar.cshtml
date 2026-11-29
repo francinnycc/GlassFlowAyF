@@ -1,0 +1,28 @@
+@model GlassFlowAyF.Models.SolicitudCotizacion
+@{ ViewData["Title"] = "Visualizar propuesta"; }
+<a asp-action="Index">← Proyectos</a>
+<h1 class="mt-3">@ViewBag.Propuesta</h1>
+<p>Solicitud #@Model.Id</p>
+@if (ViewBag.Error != null) {
+ <div class="alert alert-warning" role="alert">@ViewBag.Error</div>
+} else {
+ <form id="ra-token">@Html.AntiForgeryToken()</form>
+ <div id="ra-app" data-solicitud="@Model.Id" data-iniciar="@Url.Action("Iniciar")" data-actualizar="@Url.Action("Actualizar")">
+ <p id="ra-status" class="alert alert-info" role="status" aria-live="polite">Cargando modelo 3D…</p>
+ <model-viewer id="ra-viewer" src="@ViewBag.Modelo" alt="Modelo tridimensional de la propuesta" camera-controls ar ar-modes="webxr" ar-scale="fixed" shadow-intensity="1" style="width:100%;height:65vh;background:#edf3f5;border-radius:16px;">
+   <button slot="ar-button" style="display:none" aria-hidden="true"></button>
+   <div class="ra-controls" style="position:absolute;bottom:16px;left:16px;right:16px;background:white;padding:12px;border-radius:12px;color:#182c3b;">
+    <label for="ra-material">Material y acabado</label>
+    <select id="ra-material" class="form-select" disabled><option value="">Mantener configuración actual</option></select>
+    <button id="ra-start" class="btn btn-primary mt-2" type="button" disabled>Ver en mi espacio</button>
+    <button id="ra-finish" class="btn btn-success mt-2" type="button" disabled>Finalizar sesión</button>
+    <button id="ra-cancel" class="btn btn-outline-secondary mt-2" type="button" disabled>Cancelar sesión</button>
+   </div>
+ </model-viewer>
+ <p class="small mt-2">Modelo de referencia. Las dimensiones pueden diferir de su cotización.</p>
+ </div>
+ @section Scripts {
+  <script type="module" src="~/lib/model-viewer/model-viewer.min.js" asp-append-version="true"></script>
+  <script src="~/js/realidad-aumentada.js" asp-append-version="true" defer></script>
+ }
+}

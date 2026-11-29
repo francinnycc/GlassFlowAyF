@@ -1,4 +1,4 @@
-using GlassFlowAyF.Data;
+﻿using GlassFlowAyF.Data;
 using GlassFlowAyF.Models;
 using GlassFlowAyF.Services;
 using Microsoft.AspNetCore.Identity;
@@ -15,6 +15,8 @@ var builder =
 builder.Services
     .AddControllersWithViews();
 
+builder.Services.AddHttpContextAccessor();
+
 builder.Services
     .AddScoped<
         IEmailService,
@@ -28,6 +30,10 @@ QuestPDF.Settings.License = QuestPDF.Infrastructure.LicenseType.Community;
 // Módulo 15 – Revisión y Aprobación del Cliente
 builder.Services.AddScoped<INotificacionService, NotificacionService>();
 builder.Services.AddScoped<IRevisionClienteService, RevisionClienteService>();
+builder.Services.AddScoped<ISeguimientoProyectoService, SeguimientoProyectoService>();
+builder.Services.AddScoped<IReportesVentasService, ReportesVentasService>();
+builder.Services.AddScoped<IReportesExportService, ReportesExportService>();
+builder.Services.AddScoped<IDashboardAdminService, DashboardAdminService>();
 
 // IP real del cliente para la auditoría cuando hay un proxy local (solo se confía en loopback por defecto).
 builder.Services.Configure<Microsoft.AspNetCore.Builder.ForwardedHeadersOptions>(o =>
@@ -161,7 +167,10 @@ if (!app.Environment.IsDevelopment())
 
 app.UseHttpsRedirection();
 
-app.UseStaticFiles();
+// Módulo 21: servir modelos glTF binarios con el MIME correcto.
+var staticTypes = new Microsoft.AspNetCore.StaticFiles.FileExtensionContentTypeProvider();
+staticTypes.Mappings[".glb"] = "model/gltf-binary";
+app.UseStaticFiles(new StaticFileOptions { ContentTypeProvider = staticTypes });
 
 app.UseRouting();
 
@@ -224,7 +233,9 @@ static async Task CrearRolesYUsuariosAsync(
         "Administrador",
         "Cliente",
         "Instalador",
-        "Tecnico"
+        "Tecnico",
+        "Cotizador",
+        "Disenador"
     };
 
 
