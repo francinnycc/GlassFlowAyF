@@ -1,0 +1,6 @@
+﻿@model IEnumerable<GlassFlowAyF.Models.OrdenProduccion>
+@{ViewData["Title"]="GlassFlow SmartCut";}
+<h2>GlassFlow SmartCut</h2><p>Optimización estimada de materiales por orden de producción.</p>
+<div class="glass-card p-3 table-responsive"><table class="table"><thead><tr><th>Orden</th><th>Estado</th><th>Responsable</th><th></th></tr></thead><tbody>
+@foreach(var o in Model){<tr><td>@o.NumeroOrden</td><td>@o.Estado</td><td>@o.Responsable</td><td><a class="btn btn-glassflow" asp-action="Detalle" asp-route-id="@o.Id">Optimizar</a></td></tr>}
+</tbody></table></div>

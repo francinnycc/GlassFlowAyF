@@ -293,6 +293,8 @@
 
                     @if (User.IsInRole("Administrador"))
                     {
+                        <a asp-controller="Ventas" asp-action="Index"><i class="bi bi-graph-up-arrow"></i> GlassFlow Sales Analytics</a>
+                        <a asp-controller="SmartCut" asp-action="Index"><i class="bi bi-grid-3x3"></i> GlassFlow SmartCut</a>
                         <a asp-controller="Produccion" asp-action="Index" class="nav-link text-white">
                             <i class="bi bi-gear-wide-connected me-2"></i>Producción
                         </a>

@@ -19,6 +19,7 @@ namespace GlassFlowAyF.Data
         }
 
 
+        public DbSet<OptimizacionMaterial> OptimizacionesMaterial => Set<OptimizacionMaterial>();
         public DbSet<ConfiguracionAR> ConfiguracionesAR => Set<ConfiguracionAR>();
         private readonly IHttpContextAccessor? _http;
         public DbSet<HistorialEstadoProyecto> HistorialEstadosProyecto => Set<HistorialEstadoProyecto>();

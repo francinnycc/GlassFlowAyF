@@ -710,6 +710,70 @@ namespace GlassFlowAyF.Migrations
                         });
                 });
 
+            modelBuilder.Entity("GlassFlowAyF.Models.OptimizacionMaterial", b =>
+                {
+                    b.Property<int>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("int");
+
+                    MySqlPropertyBuilderExtensions.UseMySqlIdentityColumn(b.Property<int>("Id"));
+
+                    b.Property<int>("AltoLamina")
+                        .HasColumnType("int");
+
+                    b.Property<int>("AltoPieza")
+                        .HasColumnType("int");
+
+                    b.Property<int>("AnchoLamina")
+                        .HasColumnType("int");
+
+                    b.Property<int>("AnchoPieza")
+                        .HasColumnType("int");
+
+                    b.Property<int>("Cantidad")
+                        .HasColumnType("int");
+
+                    b.Property<int>("Capacidad")
+                        .HasColumnType("int");
+
+                    b.Property<decimal>("CostoLamina")
+                        .HasColumnType("decimal(14,2)");
+
+                    b.Property<DateTime>("FechaUtc")
+                        .HasColumnType("datetime(6)");
+
+                    b.Property<bool>("Girado")
+                        .HasColumnType("tinyint(1)");
+
+                    b.Property<int>("Laminas")
+                        .HasColumnType("int");
+
+                    b.Property<int>("MaterialId")
+                        .HasColumnType("int");
+
+                    b.Property<int>("OrdenProduccionId")
+                        .HasColumnType("int");
+
+                    b.Property<bool>("PermitirGiro")
+                        .HasColumnType("tinyint(1)");
+
+                    b.Property<int>("Separacion")
+                        .HasColumnType("int");
+
+                    b.Property<string>("UsuarioId")
+                        .IsRequired()
+                        .HasMaxLength(450)
+                        .HasColumnType("varchar(450)");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("MaterialId");
+
+                    b.HasIndex("OrdenProduccionId");
+
+                    b.ToTable("OptimizacionesMaterial");
+                });
+
             modelBuilder.Entity("GlassFlowAyF.Models.OrdenProduccion", b =>
                 {
                     b.Property<int>("Id")
@@ -1694,6 +1758,25 @@ namespace GlassFlowAyF.Migrations
                         .IsRequired();
 
                     b.Navigation("SolicitudCotizacion");
+                });
+
+            modelBuilder.Entity("GlassFlowAyF.Models.OptimizacionMaterial", b =>
+                {
+                    b.HasOne("GlassFlowAyF.Models.Material", "Material")
+                        .WithMany()
+                        .HasForeignKey("MaterialId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
+
+                    b.HasOne("GlassFlowAyF.Models.OrdenProduccion", "OrdenProduccion")
+                        .WithMany()
+                        .HasForeignKey("OrdenProduccionId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
+
+                    b.Navigation("Material");
+
+                    b.Navigation("OrdenProduccion");
                 });
 
             modelBuilder.Entity("GlassFlowAyF.Models.OrdenProduccion", b =>
