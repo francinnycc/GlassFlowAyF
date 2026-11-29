@@ -1,0 +1,54 @@
+@model IReadOnlyList<HistorialEstadoProyecto>
+
+@{
+    ViewData["Title"] = "Historial de estados";
+    var solicitud = (SolicitudCotizacion)ViewBag.Solicitud;
+}
+
+<div class="page-header">
+    <div>
+        <span class="eyebrow">TRAZABILIDAD</span>
+        <h1>Historial de estados</h1>
+        <p class="text-muted mb-0">Proyecto <span class="request-id">#@solicitud.Id</span> · @solicitud.NombreCliente</p>
+    </div>
+    <a asp-action="Detalle" asp-route-id="@solicitud.Id" class="btn btn-outline-primary">
+        <i class="bi bi-arrow-left"></i> Volver al detalle
+    </a>
+</div>
+
+@if (!Model.Any())
+{
+    <div class="alert alert-info glass-card" role="status">
+        No existen movimientos registrados para este proyecto.
+    </div>
+}
+else
+{
+    <div class="glass-card">
+        <div class="table-responsive">
+            <table class="table align-middle mb-0">
+                <thead>
+                    <tr>
+                        <th>Fecha del cambio</th>
+                        <th>Estado anterior</th>
+                        <th>Estado nuevo</th>
+                        <th>Usuario</th>
+                        <th>Origen</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    @foreach (var item in Model)
+                    {
+                        <tr>
+                            <td>@item.FechaCambio.ToString("dd/MM/yyyy HH:mm")</td>
+                            <td>@(string.IsNullOrWhiteSpace(item.EstadoAnterior) ? "—" : item.EstadoAnterior)</td>
+                            <td><span class="status-badge">@item.EstadoNuevo</span></td>
+                            <td>@(item.Usuario ?? "Sistema")</td>
+                            <td>@item.Origen</td>
+                        </tr>
+                    }
+                </tbody>
+            </table>
+        </div>
+    </div>
+}

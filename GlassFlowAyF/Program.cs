@@ -15,6 +15,8 @@ var builder =
 builder.Services
     .AddControllersWithViews();
 
+builder.Services.AddHttpContextAccessor();
+
 builder.Services
     .AddScoped<
         IEmailService,
@@ -28,6 +30,7 @@ QuestPDF.Settings.License = QuestPDF.Infrastructure.LicenseType.Community;
 // Módulo 15 – Revisión y Aprobación del Cliente
 builder.Services.AddScoped<INotificacionService, NotificacionService>();
 builder.Services.AddScoped<IRevisionClienteService, RevisionClienteService>();
+builder.Services.AddScoped<ISeguimientoProyectoService, SeguimientoProyectoService>();
 
 // IP real del cliente para la auditoría cuando hay un proxy local (solo se confía en loopback por defecto).
 builder.Services.Configure<Microsoft.AspNetCore.Builder.ForwardedHeadersOptions>(o =>

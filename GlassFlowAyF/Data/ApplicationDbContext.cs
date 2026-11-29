@@ -1,4 +1,5 @@
 ﻿using GlassFlowAyF.Models;
+using Microsoft.AspNetCore.Http;
 using Microsoft.AspNetCore.Identity.EntityFrameworkCore;
 using Microsoft.EntityFrameworkCore;
 
@@ -9,10 +10,14 @@ namespace GlassFlowAyF.Data
     {
         public DbSet<ValidacionTecnica> ValidacionesTecnicas => Set<ValidacionTecnica>();
         public DbSet<RevisionFotografia> RevisionesFotografias => Set<RevisionFotografia>();
+        private readonly IHttpContextAccessor? _httpContextAccessor;
+
         public ApplicationDbContext(
-            DbContextOptions<ApplicationDbContext> options)
+            DbContextOptions<ApplicationDbContext> options,
+            IHttpContextAccessor? httpContextAccessor = null)
             : base(options)
         {
+            _httpContextAccessor = httpContextAccessor;
         }
 
 
@@ -98,6 +103,8 @@ namespace GlassFlowAyF.Data
             ConfigurarModulo15(modelBuilder);
 
             ConfigurarSprint4A(modelBuilder);
+
+            ConfigurarSprint4B(modelBuilder);
 
             // =================================================
             // PRODUCTO - MATERIAL

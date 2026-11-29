@@ -1,0 +1,130 @@
+@model ResumenConsumoViewModel
+
+@{
+    ViewData["Title"] = "Resumen de materiales";
+}
+
+<div class="page-header">
+    <div>
+        <span class="eyebrow">MÓDULO 22 · OPTIMIZACIÓN</span>
+        <h1>Resumen de materiales</h1>
+        <p>
+            Cantidades estimadas de vidrio y perfil, junto con los indicadores
+            de desperdicio de cada proyecto registrado.
+        </p>
+    </div>
+    <a asp-action="Index" class="btn btn-outline-primary">
+        <i class="bi bi-arrow-left"></i> Volver a optimización
+    </a>
+</div>
+
+<partial name="_BarraFiltros" model="(GlassFlowAyF.ViewModels.FiltroViewModel)ViewBag.Filtro" />
+
+@if (!Model.TieneProyectos)
+{
+    <div class="alert alert-info glass-card" role="status">
+        No existen proyectos registrados.
+    </div>
+}
+else if (!Model.Proyectos.Any())
+{
+    <div class="alert alert-info glass-card" role="status">
+        No hay proyectos que coincidan con los filtros seleccionados.
+    </div>
+}
+else
+{
+    <div class="row g-4">
+        @foreach (var proyecto in Model.Proyectos)
+        {
+            <div class="col-12">
+                <div class="glass-card">
+                    <div class="d-flex justify-content-between align-items-start flex-wrap gap-2 mb-3">
+                        <div>
+                            <h4 class="mb-1">
+                                Proyecto <span class="request-id">#@proyecto.SolicitudId</span>
+                                · @proyecto.Cliente
+                            </h4>
+                            <p class="text-muted mb-0">
+                                @proyecto.Producto · <span class="status-badge">@proyecto.Estado</span>
+                                · @proyecto.FechaSolicitud.ToString("dd/MM/yyyy")
+                            </p>
+                        </div>
+                        <div class="d-flex gap-2">
+                            @if (!proyecto.SinDatos)
+                            {
+                                <a asp-action="Reporte" asp-route-id="@proyecto.SolicitudId" class="btn btn-sm btn-outline-success">
+                                    <i class="bi bi-file-earmark-bar-graph"></i> Reporte
+                                </a>
+                            }
+                            <a asp-action="Detalle" asp-route-id="@proyecto.SolicitudId" class="btn btn-sm btn-outline-primary">
+                                <i class="bi bi-eye"></i> Ver cálculo
+                            </a>
+                        </div>
+                    </div>
+
+                    @if (proyecto.SinDatos)
+                    {
+                        <div class="alert alert-warning mb-0" role="alert">
+                            <i class="bi bi-exclamation-triangle"></i>
+                            No hay cantidades estimadas disponibles. @proyecto.Motivo
+                        </div>
+                    }
+                    else
+                    {
+                        @if (!string.IsNullOrWhiteSpace(proyecto.Motivo))
+                        {
+                            <div class="alert alert-info" role="status">
+                                Se muestran los últimos datos calculados porque la información actual no permite recalcular:
+                                @proyecto.Motivo
+                            </div>
+                        }
+                        else if (proyecto.Desactualizado)
+                        {
+                            <div class="alert alert-warning" role="alert">
+                                Las cantidades se recalcularon con los datos más recientes; el cálculo guardado está desactualizado.
+                            </div>
+                        }
+
+                        <div class="table-responsive">
+                            <table class="table align-middle mb-3">
+                                <thead>
+                                    <tr>
+                                        <th>Material</th>
+                                        <th>Cantidad estimada</th>
+                                        <th>Valor</th>
+                                        <th>Unidad</th>
+                                    </tr>
+                                </thead>
+                                <tbody>
+                                    @foreach (var material in proyecto.Materiales)
+                                    {
+                                        <tr>
+                                            <td><strong>@material.Material</strong></td>
+                                            <td>@material.Cantidad</td>
+                                            <td>@material.Valor.ToString("#,##0.##")</td>
+                                            <td>@material.Unidad</td>
+                                        </tr>
+                                    }
+                                </tbody>
+                            </table>
+                        </div>
+
+                        <div class="d-flex flex-wrap gap-3">
+                            <span class="badge bg-primary">Área neta: @proyecto.AreaNetaM2.ToString("0.###") m²</span>
+                            <span class="badge bg-info text-dark">Láminas: @proyecto.LaminasNecesarias</span>
+                            <span class="badge bg-secondary">Barras de perfil: @proyecto.BarrasPerfil</span>
+                            <span class="badge @(proyecto.PorcentajeDesperdicio >= 30m ? "bg-danger" : proyecto.PorcentajeDesperdicio >= 15m ? "bg-warning text-dark" : "bg-success")">
+                                Desperdicio de vidrio: @proyecto.PorcentajeDesperdicio.ToString("0.##") %
+                            </span>
+                            @if (proyecto.PesoEstimadoKg.HasValue)
+                            {
+                                <span class="badge bg-light text-dark">Peso estimado: @proyecto.PesoEstimadoKg.Value.ToString("0.##") kg</span>
+                            }
+                        </div>
+                    }
+                </div>
+            </div>
+        }
+    </div>
+}
