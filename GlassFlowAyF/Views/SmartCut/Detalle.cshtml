@@ -1,0 +1,25 @@
+﻿@model GlassFlowAyF.Models.SmartCutViewModel
+@using GlassFlowAyF.Models
+@{ViewData["Title"]="SmartCut"; var orden=(OrdenProduccion)ViewBag.Orden; var materiales=(List<Material>)ViewBag.Materiales; var historial=(List<OptimizacionMaterial>)ViewBag.Historial;}
+<h2>GlassFlow SmartCut</h2><p>@orden.NumeroOrden · @orden.Estado</p><a asp-action="Index" class="btn btn-outline-secondary mb-3">Volver</a>
+@if(TempData["SmartCut"] is string msg){<div class="alert alert-success">@msg</div>}
+<form asp-action="Calcular" asp-route-id="@orden.Id" method="post" class="glass-card p-3 mb-3">
+<div asp-validation-summary="All" class="text-danger"></div><label asp-for="MaterialId">Material del catálogo</label><select asp-for="MaterialId" class="form-select mb-3"><option value="0">Seleccionar</option>@foreach(var m in materiales){<option value="@m.Id">@m.Nombre</option>}</select>
+<div class="row g-3">
+<div class="col-md-4"><label asp-for="AnchoLamina">Ancho lámina (mm)</label><input asp-for="AnchoLamina" class="form-control" /></div>
+<div class="col-md-4"><label asp-for="AltoLamina">Alto lámina (mm)</label><input asp-for="AltoLamina" class="form-control" /></div>
+<div class="col-md-4"><label asp-for="AnchoPieza">Ancho pieza (mm)</label><input asp-for="AnchoPieza" class="form-control" /></div>
+<div class="col-md-4"><label asp-for="AltoPieza">Alto pieza (mm)</label><input asp-for="AltoPieza" class="form-control" /></div>
+<div class="col-md-4"><label asp-for="Cantidad">Cantidad</label><input asp-for="Cantidad" class="form-control" /></div>
+<div class="col-md-4"><label asp-for="Separacion">Separación (mm)</label><input asp-for="Separacion" class="form-control" /></div>
+<div class="col-md-4"><label asp-for="CostoLamina">Costo por lámina (CRC)</label><input asp-for="CostoLamina" class="form-control" /></div>
+</div><div class="form-check my-3"><input asp-for="PermitirGiro" class="form-check-input"/><label asp-for="PermitirGiro">Permitir giro de 90°</label></div><button class="btn btn-glassflow">Calcular y guardar estimación</button></form>
+<p class="text-muted">Piezas rectangulares iguales; dos orientaciones uniformes. El área restante incluye sobrantes recuperables y separación. No descuenta inventario ni registra egresos. Validar tolerancias y proceso antes de fabricar; el vidrio templado no se corta después del templado.</p>
+@foreach(var r in historial){
+<div class="glass-card p-3 mb-3"><h4>@r.Material.Nombre — @r.FechaUtc.ToString("u")</h4>
+<div class="row g-3"><div class="col-md-3">Láminas <h3>@r.Laminas</h3></div><div class="col-md-3">Área útil <h3>@r.AreaUtil.ToString("F2") m²</h3></div><div class="col-md-3">Área restante <h3>@r.Desperdicio.ToString("F2")%</h3></div><div class="col-md-3">Costo estimado <h3>₡@r.CostoTotal.ToString("N2")</h3></div></div>
+<p>Capacidad: @r.Capacidad piezas por lámina · Área total: @r.AreaTotal.ToString("F4") m² · Sobrante: @r.Sobrante.ToString("F4") m²</p>
+<p>Recomendación: @(r.Girado?"Girar las piezas 90° para aumentar la capacidad.":"Mantener orientación original.") Evaluar sobrantes antes de adquirir material adicional.</p>
+@{var w=r.Girado?r.AltoPieza:r.AnchoPieza;var h=r.Girado?r.AnchoPieza:r.AltoPieza;var cols=(r.AnchoLamina+r.Separacion)/(w+r.Separacion);var count=Math.Min(r.Cantidad,r.Capacidad);}
+@if(count<=200){<svg viewBox="0 0 @r.AnchoLamina @r.AltoLamina" style="width:100%;max-width:500px;max-height:300px;background:#e9c78d" aria-label="Distribución primera lámina">@for(int i=0;i<count;i++){<rect x="@((i%cols)*(w+r.Separacion))" y="@((i/cols)*(h+r.Separacion))" width="@w" height="@h" fill="#00a9b4" stroke="#07545a" stroke-width="2"/>}</svg><p>Primera lámina: turquesa = piezas; dorado = área restante.</p>}
+<a asp-action="Reporte" asp-route-id="@r.Id" class="btn btn-outline-success">Descargar Excel</a></div>}

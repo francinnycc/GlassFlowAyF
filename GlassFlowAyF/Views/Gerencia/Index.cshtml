@@ -1,0 +1,54 @@
+﻿@model GlassFlowAyF.Models.GerenciaPanel
+@{
+    ViewData["Title"] = "Management Intelligence"; string D(DateTime x) => x.ToString("yyyy-MM-dd"); string C(decimal x) => "₡" + x.ToString("N2");
+}
+<link rel="stylesheet" href="~/css/management-intelligence.css" asp-append-version="true" />
+<div class="mi">
+    <header><small>GLASSFLOW / INTELIGENCIA GERENCIAL</small><h1>Management Intelligence</h1><p>Control estratégico, operaciones e inventario</p></header>
+    @if (TempData["GerenciaMensaje"] is string mensaje)
+    {
+        <section role="status">@mensaje</section>
+    }
+    <form method="get" class="mi-form"><label>Desde<input type="date" name="desde" value="@D(Model.Desde)" required /></label><label>Hasta<input type="date" name="hasta" value="@D(Model.Hasta)" required /></label><button>Aplicar filtros</button><a asp-action="Excel" asp-route-desde="@D(Model.Desde)" asp-route-hasta="@D(Model.Hasta)">Exportar Excel</a></form>
+    <div class="mi-kpis">
+        @foreach (var x in new (string, string)[] { ("Facturado", C(Model.Facturado)), ("Ingresos", C(Model.Ingresos)), ("Egresos", C(Model.Egresos)), ("Flujo neto", C(Model.Ingresos - Model.Egresos)), ("Pendiente del período", C(Model.Pendiente)), ("Compras pagadas", Model.Pagadas.ToString()), ("Instalaciones", Model.Instalaciones.ToString()), ("Finalizadas", Model.Finalizadas.ToString()), ("Órdenes de producción", Model.Produccion.Count.ToString()) })
+        {
+            <div><small>@x.Item1</small><strong>@x.Item2</strong></div>
+        }
+    </div><p class="mi-note">Flujo neto no equivale a utilidad contable. Producción: fecha de creación. Instalaciones: fecha programada. Estados actuales.</p>
+    <div class="mi-grid"><section><h2>Producción por estado</h2>@foreach(var g in Model.Produccion.GroupBy(x=>x.Estado)){
+        <p>@g.Key — @g.Count()</p><progress max="@Math.Max(1, Model.Produccion.Count)" value="@g.Count()"></progress>
+    }
+</section><section><h2>Instalaciones por estado</h2>@foreach(var g in Model.Trabajos.GroupBy(x=>x.Estado)){
+<p>@g.Key — @g.Count()</p><progress max="@Math.Max(1, Model.Instalaciones)" value="@g.Count()"></progress>
+}
+</section></div>
+<section><h2>Registrar movimiento de inventario</h2><p class="mi-note">Registrar entradas iniciales según conteo físico. Las unidades se mantienen separadas; no se realizan conversiones automáticas.</p><form asp-action="Registrar" method="post" class="mi-form"><label>Material<select name="materialId" required>@foreach(var x in Model.Materiales){
+    <option value="@x.Id">@x.Nombre</option>
+}
+</select></label><label>Unidad<select name="unidad">@foreach(var u in new[]{"unidad","lámina","m","m²","kg","litro"}){
+<option>@u</option>
+}
+</select></label><label>Tipo<select name="tipo"><option>Entrada</option><option>Salida</option></select></label><label>Cantidad<input type="number" name="cantidad" min="0.01" step="0.01" required /></label><label>Referencia<input name="referencia" maxlength="200" required /></label><button>Registrar</button></form></section>
+<section><h2>Existencias actuales</h2><p class="mi-note">Saldo acumulado independiente del filtro de fechas. Sin movimientos no significa existencia física cero.</p><div class="mi-scroll"><table><thead><tr><th>Material</th><th>Unidad</th><th>Entradas</th><th>Salidas</th><th>Saldo</th><th>Estado</th></tr></thead><tbody>@foreach(var x in Model.Existencias){
+    <tr><td>@x.Material</td><td>@x.Unidad</td><td>@x.Entradas</td><td>@x.Salidas</td><td>@x.Saldo</td><td>@(x.Saldo == 0 ? "Agotado" : x.Saldo <= 5 ? "Bajo (≤5)" : "Disponible")</td></tr>
+}
+@foreach (var x in Model.Materiales.Where(x => !Model.Existencias.Any(y => y.MaterialId == x.Id)))
+{
+    <tr><td>@x.Nombre</td><td colspan="5">Sin conteo registrado</td></tr>
+}
+</tbody></table></div></section>
+<section><h2>Movimientos del período</h2><div class="mi-scroll"><table><tr><th>Fecha</th><th>Material</th><th>Tipo</th><th>Cantidad</th><th>Unidad</th><th>Referencia</th></tr>@foreach(var x in Model.Movimientos){
+    <tr><td>@x.Fecha.ToString("dd/MM/yyyy HH:mm")</td><td>@x.Material.Nombre</td><td>@x.Tipo</td><td>@x.Cantidad</td><td>@x.Unidad</td><td>@x.Referencia</td></tr>
+}
+</table></div></section>
+<section><h2>Materiales requeridos en producción</h2><div class="mi-scroll"><table><tr><th>Orden</th><th>Material</th><th>Cantidad</th><th>Unidad</th><th>Confirmado</th></tr>@foreach(var x in Model.Requerimientos){
+    <tr><td>@x.OrdenProduccion.NumeroOrden</td><td>@x.Material.Nombre</td><td>@x.Cantidad</td><td>@x.Unidad</td><td>@(x.ConfirmadoDisponible ? "Sí" : "No")</td></tr>
+}
+</table></div></section>
+<section><h2>Estimaciones SmartCut</h2><p class="mi-note">Escenarios de cálculo, no consumo físico ni egresos. Una orden puede tener varias estimaciones.</p><div class="mi-scroll"><table><tr><th>Orden</th><th>Material</th><th>Láminas</th><th>Costo estimado</th><th>Sobrante</th></tr>@foreach(var x in Model.Estimaciones){
+    <tr><td>@x.OrdenProduccion.NumeroOrden</td><td>@x.Material.Nombre</td><td>@x.Laminas</td><td>@C(x.CostoTotal)</td><td>@x.Desperdicio.ToString("N2") %</td></tr>
+}
+</table></div></section>
+<div class="mi-form"><a asp-controller="Ventas" asp-action="Index">Reporte comercial</a><a asp-controller="Finanzas" asp-action="Index">Reporte financiero</a><a asp-controller="TecnicosAnalytics" asp-action="Index">Reporte técnico</a><a asp-controller="Produccion" asp-action="Index">Producción</a></div>
+</div>

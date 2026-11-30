@@ -1,0 +1,1 @@
+document.querySelectorAll('.sales-filter input[type=date]').forEach(input => input.addEventListener('change', () => { document.getElementById('sales-period').value = 'personalizado'; }));
