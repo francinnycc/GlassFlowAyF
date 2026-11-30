@@ -21,6 +21,9 @@ namespace GlassFlowAyF.Data
 
         public DbSet<OptimizacionMaterial> OptimizacionesMaterial => Set<OptimizacionMaterial>();
         public DbSet<ConfiguracionAR> ConfiguracionesAR => Set<ConfiguracionAR>();
+        public DbSet<MovimientoInventario> MovimientosInventario => Set<MovimientoInventario>();
+        public DbSet<EgresoFinanciero> EgresosFinancieros => Set<EgresoFinanciero>();
+        public DbSet<CierreFinanciero> CierresFinancieros => Set<CierreFinanciero>();
         private readonly IHttpContextAccessor? _http;
         public DbSet<HistorialEstadoProyecto> HistorialEstadosProyecto => Set<HistorialEstadoProyecto>();
 

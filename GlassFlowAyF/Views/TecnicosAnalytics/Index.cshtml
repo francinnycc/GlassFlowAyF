@@ -1,0 +1,25 @@
+﻿@model GlassFlowAyF.Models.ViewModels.TecnicosAnalyticsViewModel
+@using GlassFlowAyF.Models.ViewModels
+@{ ViewData["Title"] = "Technician Analytics"; }
+<link rel="stylesheet" href="~/css/technician-analytics.css" asp-append-version="true" />
+<div class="ta">
+<header><small>GLASSFLOW / INTELIGENCIA OPERATIVA</small><h1>Technician Analytics</h1><p>Rendimiento, instalaciones y seguimiento de calidad</p></header>
+<form method="get" asp-action="Index" class="ta-filters">
+<label>Desde<input type="date" name="desde" value="@Model.Desde.ToString("yyyy-MM-dd")" required /></label>
+<label>Hasta<input type="date" name="hasta" value="@Model.Hasta.ToString("yyyy-MM-dd")" required /></label>
+<label>Técnico<select name="tecnicoId"><option value="">Todos</option>@foreach(var t in Model.Tecnicos){<option value="@t.Id" selected="@(t.Id==Model.TecnicoId)">@t.NombreCompleto</option>}</select></label>
+<label>Estado<select name="estado"><option value="">Todos</option>@foreach(var e in Model.Estados){<option value="@e" selected="@(e==Model.Estado)">@e</option>}</select></label>
+<button type="submit">Aplicar filtros</button><button type="submit" formaction="@Url.Action("Excel")">Exportar Excel</button><a asp-action="Index">Limpiar</a>
+</form>
+<p class="ta-note">Período según fecha programada actual. Los estados y técnicos corresponden a la asignación actual, no al historial de reasignaciones.</p>
+<div class="ta-kpis">
+<div><small>Instalaciones</small><strong>@Model.Trabajos.Count</strong></div><div><small>Finalizadas</small><strong>@Model.Finalizadas</strong></div><div><small>Pendientes</small><strong>@Model.Pendientes</strong></div><div><small>Canceladas</small><strong>@Model.Canceladas</strong></div><div><small>Tasa de finalización</small><strong>@Model.Tasa.ToString("N1")%</strong></div><div><small>Revisión promedio</small><strong>@(Model.PromedioRevision is double h ? h.ToString("N1")+" h" : "Sin datos")</strong></div>
+</div>
+<p class="ta-note">La tasa excluye canceladas. La revisión mide solicitud a aprobación del cierre; no equivale a horas de trabajo en sitio.</p>
+<section><h2>Rendimiento por técnico</h2>
+@if(!Model.Trabajos.Any()){<p>Sin instalaciones para estos filtros.</p>}
+@foreach(var g in Model.Trabajos.GroupBy(t=>t.InstaladorId).OrderByDescending(g=>g.Count(t=>t.Estado=="Finalizada"))){var f=g.Count(t=>t.Estado=="Finalizada"); var c=g.Count(t=>t.Estado=="Cancelada"); var n=g.Count();<div class="ta-rank"><b>@(g.First().Instalador?.NombreCompleto ?? "Sin asignar")</b><span>@f de @n finalizadas · @(n-f-c) pendientes · @c canceladas</span><progress max="@n" value="@f"></progress><small>Checklist promedio: @((g.Average(t=>TecnicosAnalyticsViewModel.Pasos(t))*100/6).ToString("N1"))% · @g.Sum(t=>t.Evidencias.Count) evidencias</small></div>}
+</section>
+<section><h2>Historial de instalaciones</h2><div class="ta-scroll"><table><thead><tr><th>ID</th><th>Técnico</th><th>Cliente</th><th>Producto</th><th>Fecha programada</th><th>Estado</th><th>Checklist</th><th>Evidencias</th><th>Revisión</th></tr></thead><tbody>
+@foreach(var t in Model.Trabajos){<tr><td>@t.Id</td><td>@(t.Instalador?.NombreCompleto ?? "Sin asignar")</td><td>@t.Cliente</td><td>@t.Producto</td><td>@t.FechaInstalacion.ToString("dd/MM/yyyy HH:mm")</td><td>@t.Estado</td><td>@(TecnicosAnalyticsViewModel.Pasos(t))/6</td><td>@t.Evidencias.Count</td><td>@(TecnicosAnalyticsViewModel.HorasRevision(t) is double horas ? horas.ToString("N1")+" h" : "—")</td></tr>}
+</tbody></table></div></section></div>

@@ -122,6 +122,42 @@ namespace GlassFlowAyF.Migrations
                     b.ToTable("AspNetUsers", (string)null);
                 });
 
+            modelBuilder.Entity("GlassFlowAyF.Models.CierreFinanciero", b =>
+                {
+                    b.Property<int>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("int");
+
+                    MySqlPropertyBuilderExtensions.UseMySqlIdentityColumn(b.Property<int>("Id"));
+
+                    b.Property<DateTime>("Desde")
+                        .HasColumnType("datetime(6)");
+
+                    b.Property<decimal>("Egresos")
+                        .HasColumnType("decimal(18,2)");
+
+                    b.Property<DateTime>("Hasta")
+                        .HasColumnType("datetime(6)");
+
+                    b.Property<decimal>("Ingresos")
+                        .HasColumnType("decimal(18,2)");
+
+                    b.Property<DateTime>("Registrado")
+                        .HasColumnType("datetime(6)");
+
+                    b.Property<string>("Tipo")
+                        .IsRequired()
+                        .HasColumnType("longtext");
+
+                    b.Property<string>("UsuarioId")
+                        .IsRequired()
+                        .HasColumnType("longtext");
+
+                    b.HasKey("Id");
+
+                    b.ToTable("CierresFinancieros");
+                });
+
             modelBuilder.Entity("GlassFlowAyF.Models.Compra", b =>
                 {
                     b.Property<int>("Id")
@@ -413,6 +449,49 @@ namespace GlassFlowAyF.Migrations
                     b.HasIndex("DisenoIAId");
 
                     b.ToTable("DisenosIARevisiones");
+                });
+
+            modelBuilder.Entity("GlassFlowAyF.Models.EgresoFinanciero", b =>
+                {
+                    b.Property<int>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("int");
+
+                    MySqlPropertyBuilderExtensions.UseMySqlIdentityColumn(b.Property<int>("Id"));
+
+                    b.Property<string>("Categoria")
+                        .IsRequired()
+                        .HasMaxLength(50)
+                        .HasColumnType("varchar(50)");
+
+                    b.Property<byte[]>("Comprobante")
+                        .HasColumnType("longblob");
+
+                    b.Property<string>("Concepto")
+                        .IsRequired()
+                        .HasMaxLength(150)
+                        .HasColumnType("varchar(150)");
+
+                    b.Property<DateTime>("Fecha")
+                        .HasColumnType("datetime(6)");
+
+                    b.Property<decimal>("Monto")
+                        .HasColumnType("decimal(12,2)");
+
+                    b.Property<string>("Referencia")
+                        .HasMaxLength(255)
+                        .HasColumnType("varchar(255)");
+
+                    b.Property<DateTime>("Registrado")
+                        .HasColumnType("datetime(6)");
+
+                    b.Property<string>("UsuarioId")
+                        .IsRequired()
+                        .HasColumnType("longtext");
+
+                    b.HasKey("Id");
+
+                    b.ToTable("EgresosFinancieros");
                 });
 
             modelBuilder.Entity("GlassFlowAyF.Models.EvidenciaInstalacion", b =>
@@ -708,6 +787,50 @@ namespace GlassFlowAyF.Migrations
                             PrecioAdicional = 30000m,
                             Tipo = "Vidrio templado"
                         });
+                });
+
+            modelBuilder.Entity("GlassFlowAyF.Models.MovimientoInventario", b =>
+                {
+                    b.Property<int>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("int");
+
+                    MySqlPropertyBuilderExtensions.UseMySqlIdentityColumn(b.Property<int>("Id"));
+
+                    b.Property<decimal>("Cantidad")
+                        .HasColumnType("decimal(12,2)");
+
+                    b.Property<DateTime>("Fecha")
+                        .HasColumnType("datetime(6)");
+
+                    b.Property<int>("MaterialId")
+                        .HasColumnType("int");
+
+                    b.Property<string>("Referencia")
+                        .IsRequired()
+                        .HasMaxLength(200)
+                        .HasColumnType("varchar(200)");
+
+                    b.Property<string>("Tipo")
+                        .IsRequired()
+                        .HasMaxLength(10)
+                        .HasColumnType("varchar(10)");
+
+                    b.Property<string>("Unidad")
+                        .IsRequired()
+                        .HasMaxLength(20)
+                        .HasColumnType("varchar(20)");
+
+                    b.Property<string>("UsuarioId")
+                        .IsRequired()
+                        .HasMaxLength(450)
+                        .HasColumnType("varchar(450)");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("MaterialId");
+
+                    b.ToTable("MovimientosInventario");
                 });
 
             modelBuilder.Entity("GlassFlowAyF.Models.OptimizacionMaterial", b =>
@@ -1758,6 +1881,17 @@ namespace GlassFlowAyF.Migrations
                         .IsRequired();
 
                     b.Navigation("SolicitudCotizacion");
+                });
+
+            modelBuilder.Entity("GlassFlowAyF.Models.MovimientoInventario", b =>
+                {
+                    b.HasOne("GlassFlowAyF.Models.Material", "Material")
+                        .WithMany()
+                        .HasForeignKey("MaterialId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
+
+                    b.Navigation("Material");
                 });
 
             modelBuilder.Entity("GlassFlowAyF.Models.OptimizacionMaterial", b =>

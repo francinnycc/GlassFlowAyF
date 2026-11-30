@@ -1,0 +1,42 @@
+﻿@model GlassFlowAyF.Models.FinanzasPanel
+@{
+    ViewData["Title"] = "Finance Control"; string D(DateTime d) => d.ToString("yyyy-MM-dd"); string M(decimal n) => "₡" + n.ToString("N2");
+}
+<link rel="stylesheet" href="~/css/finance-control.css" />
+<div class="fc">
+    <header><small>GLASSFLOW / INTELIGENCIA FINANCIERA</small><h1>Finance Control</h1><p>Ingresos, egresos y cierres financieros</p></header>
+    @if (TempData["FinanzasMensaje"] is string mensaje)
+    {
+        <p class="fc-alert">@mensaje</p>
+    }
+    <form method="get" class="fc-form"><label>Desde<input type="date" name="desde" value="@D(Model.Desde)" required /></label><label>Hasta<input type="date" name="hasta" value="@D(Model.Hasta)" required /></label><button>Aplicar filtros</button><a asp-action="Excel" asp-route-desde="@D(Model.Desde)" asp-route-hasta="@D(Model.Hasta)">Exportar Excel</a></form>
+    <div class="fc-kpis"><section>Ingresos confirmados<strong class="green">@M(Model.Ingresos)</strong></section><section>Egresos<strong class="pink">@M(Model.Egresos)</strong></section><section>Flujo neto<strong>@M(Model.Balance)</strong></section><section>Pendiente actual<strong class="amber">@M(Model.Pendiente)</strong></section></div>
+    <p>Flujo neto del período; no representa utilidad contable ni saldo bancario.</p>
+    <div class="fc-kpis"><section><h3>Flujo del período</h3>@{
+        var max = Math.Max(1m, Math.Max(Model.Ingresos, Model.Egresos));
+    }
+    <p>Ingresos @M(Model.Ingresos)</p><progress value="@Model.Ingresos" max="@max"></progress><p>Egresos @M(Model.Egresos)</p><progress value="@Model.Egresos" max="@max"></progress></section><section><h3>Distribución de egresos</h3>@foreach(var g in Model.Gastos.GroupBy(x=>x.Categoria)){
+    <p>@g.Key — @M(g.Sum(x => x.Monto))</p><progress value="@g.Sum(x => x.Monto)" max="@Math.Max(1m, Model.Egresos)"></progress>
+}
+</section></div>
+<section><h3>Registrar egreso</h3><form asp-action="Registrar" method="post" enctype="multipart/form-data" class="fc-form"><label>Concepto<input name="concepto" maxlength="150" required /></label><label>Categoría<select name="categoria">@foreach(var c in GlassFlowAyF.Controllers.FinanzasController.Categorias){
+    <option>@c</option>
+}
+</select></label><label>Monto CRC<input name="monto" type="number" min="0.01" max="9999999999.99" step="0.01" required /></label><label>Fecha<input type="date" name="fecha" value="@D(DateTime.Today)" required /></label><label>Referencia<input name="referencia" maxlength="255" /></label><label>Comprobante PDF<input type="file" name="archivo" accept="application/pdf" /></label><button>Registrar egreso</button></form></section>
+<section><h3>Realizar cierre</h3><form asp-action="Cerrar" method="post" class="fc-form"><label>Tipo<select name="tipo"><option>Diario</option><option>Semanal</option></select></label><label>Fecha del período<input type="date" name="fecha" value="@D(DateTime.Today.AddDays(-1))" required /></label><button>Confirmar cierre</button></form><p>Solo períodos terminados. Los egresos de fechas cerradas quedan bloqueados.</p></section>
+<section><h3>Ingresos confirmados</h3><table><thead><tr><th>Orden</th><th>Fecha de pago</th><th>Monto</th></tr></thead><tbody>@foreach(var x in Model.Pagos){
+    <tr><td>@x.NumeroOrden</td><td>@x.FechaPago</td><td>@M(x.Total)</td></tr>
+}
+</tbody></table></section>
+<section><h3>Egresos registrados</h3><table><thead><tr><th>Fecha</th><th>Concepto</th><th>Categoría</th><th>Monto</th><th>Responsable</th><th>Comprobante</th></tr></thead><tbody>@foreach(var x in Model.Gastos){
+    <tr><td>@D(x.Fecha)</td><td>@x.Concepto</td><td>@x.Categoria</td><td>@M(x.Monto)</td><td>@x.UsuarioId</td><td>@if(x.Comprobante!=null){
+        <a asp-action="Comprobante" asp-route-id="@x.Id">Descargar</a>
+    }
+</td></tr>
+}
+</tbody></table></section>
+<section><h3>Historial de cierres</h3><table><thead><tr><th>Tipo</th><th>Desde</th><th>Hasta</th><th>Ingresos</th><th>Egresos</th><th>Flujo neto</th><th>Responsable</th></tr></thead><tbody>@foreach(var x in Model.Cierres){
+    <tr><td>@x.Tipo</td><td>@D(x.Desde)</td><td>@D(x.Hasta)</td><td>@M(x.Ingresos)</td><td>@M(x.Egresos)</td><td>@M(x.Ingresos - x.Egresos)</td><td>@x.UsuarioId</td></tr>
+}
+</tbody></table></section>
+</div>
